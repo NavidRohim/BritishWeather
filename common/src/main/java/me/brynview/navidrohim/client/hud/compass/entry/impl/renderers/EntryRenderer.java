@@ -302,8 +302,37 @@ public class EntryRenderer<T extends AbstractEntry>
 
     public void drawBackground(GuiGraphicsExtractor guiGraphicsExtractor, int x, int y, int markerWidth)
     {
-        guiGraphicsExtractor.fill(x - TOP_BOTTOM_MARGINS, y - TOP_BOTTOM_MARGINS, x + markerWidth + TOP_BOTTOM_MARGINS, y + mc.font.lineHeight, backgroundColour);
-        guiGraphicsExtractor.outline(x - LEFT_RIGHT_MARGINS, y - LEFT_RIGHT_MARGINS, markerWidth + HORIZONTAL_BACKGROUND_MARGINS, mc.font.lineHeight + VERTICAL_BACKGROUND_MARGINS, renderColour);
+        int initialX = x - LEFT_RIGHT_MARGINS;
+        int initialY = y - TOP_BOTTOM_MARGINS;
+
+        int finalWidth = markerWidth + (LEFT_RIGHT_MARGINS * 2);
+        int finalHeight = mc.font.lineHeight + TOP_BOTTOM_MARGINS;
+
+        guiGraphicsExtractor.fill(initialX, initialY, x + markerWidth + LEFT_RIGHT_MARGINS, y + mc.font.lineHeight, backgroundColour);
+
+        if (!this.owner.getSettings().isPersistent())
+        {
+            // Might be kinda scuffed. There isn't a normal way to draw a dotted line AFAIK so here we are.
+            // Not done properly, need to fix some stuff. Proof of concept to see if it looks alright
+
+            // Draw horizontal dots, which can change with the width of the marker.
+            for (int iH = 0; iH < finalWidth; iH = iH + 2)
+            {
+                int currentX = initialX + iH;
+                guiGraphicsExtractor.horizontalLine(currentX, currentX, initialY - 1, renderColour);
+                guiGraphicsExtractor.horizontalLine(currentX, currentX, initialY + finalHeight, renderColour);
+            }
+
+            // Draw vertical dots.
+            for (int iV = 0; iV < finalHeight + 2; iV = iV + 2)
+            {
+                int currentY = (initialY - 1) + iV;
+                guiGraphicsExtractor.verticalLine(initialX, currentY, currentY, renderColour);
+                guiGraphicsExtractor.verticalLine(x + markerWidth + LEFT_RIGHT_MARGINS, currentY, currentY, renderColour);
+            }
+        } else {
+            guiGraphicsExtractor.outline(initialX, initialY - 1, finalWidth, finalHeight + 2, renderColour); // draw normal solid outline
+        }
     }
 
     public void drawProgressAndInfo(GuiGraphicsExtractor guiGraphicsExtractor, Compass.CompassRenderContext compassRenderContext, int x, int yRow, int progress)

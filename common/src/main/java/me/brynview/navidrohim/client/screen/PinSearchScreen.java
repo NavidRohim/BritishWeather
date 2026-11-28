@@ -210,7 +210,6 @@ public class PinSearchScreen extends Screen
         selectedEntryOld = null;
         entriesMatching.clear();
         searchBox.setSuggestion("");
-        entryIndex = 0;
         animatedIndex = 0.0F; // New results, so snap rather than animate from the old list.
         hints = List.of();
 
@@ -242,7 +241,14 @@ public class PinSearchScreen extends Screen
             }
         }
 
+        boolean wasEntryLast = entryIndex == hints.size() - 1;
+
         hints = new ArrayList<>(entriesMatching.entrySet());
+        if (wasEntryLast)
+        {
+            entryIndex = hints.size() - 1;
+        }
+        
         scrollEntry(entryIndex);
     }
 
