@@ -6,6 +6,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntryGroup;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.util.ColorHelper;
+import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -67,26 +68,36 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                 drawDistance(guiGraphicsExtractor, context);
             }
 
+
         }
 
         private final Identifier decoId;
+        private final int mapId;
+
         private final static EntrySettings settings = new EntrySettings()
                 .setShowBackground(false)
                 .setShowDistance(true)
                 .setShadow(true)
                 .setPersistent(false);
 
-        public MapEntry(Vec3 position, Identifier mapDeco)
+        public MapEntry(Vec3 position, Identifier mapDeco, int mapId)
         {
             super(position, Level.OVERWORLD.identifier().toString(), MARKER, ColorHelper.WHITE, settings);
             this.decoId = mapDeco;
             this.renderer = new MapEntryRenderer(this);
+            this.mapId = mapId;
         }
 
         @Override
         public boolean isBuiltIn()
         {
             return true;
+        }
+
+        @Override
+        public String getExtraInformation()
+        {
+            return " - #" + mapId;
         }
     }
 
@@ -105,8 +116,9 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                 {
                     // Get the "decoration" as minecraft calls it. Which is the abandoned structure or POI.
                     MapDecorations.Entry saved = itemStack.get(DataComponents.MAP_DECORATIONS).decorations().get("+"); // What is this key?
-                    Vec3 pos = new Vec3(saved.x(), 0, saved.z());
+                    int mapId = itemStack.get(DataComponents.MAP_ID).id();
 
+                    Vec3 pos = new Vec3(saved.x(), 0, saved.z());
                     // Pure bodge dog shit I swear
                     MapItem.getSavedData(itemStack, player.level())
                             .getDecorations()
@@ -114,7 +126,7 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                                     {
                                         if (saved.type().value().equals(saved.type().value()) || saved.type().is(d.getSpriteLocation()))
                                         {
-                                            this.addEntry(new MapEntry(pos, d.getSpriteLocation()));
+                                            this.addEntry(new MapEntry(pos, d.getSpriteLocation(), mapId));
                                         }
                                     }
                             );

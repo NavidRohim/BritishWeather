@@ -370,25 +370,25 @@ public class EntryRenderer<T extends AbstractEntry>
         {
             int distance = MathHelper.getDistance(owner.getPosition(guiGraphicsExtractor.partialTicks()), playerPos);
 
-            String suffix = "m";
+            String prefix = "";
             double heightDiff = playerPos.y - owner.getPosition().y;
             // Both indicators check if the player is within 200 blocks, if not, just ignore.
             if (distance <= 200)
             {
                 if (heightDiff >= 3) // down
                 {
-                    suffix += " ↓";
+                    prefix += "↓ ";
                 } else if (heightDiff <= -3) // up
                 {
-                    suffix += " ↑";
+                    prefix += "↑ ";
                 } else if (heightDiff == 0)
                 {
-                    suffix += " -";
+                    prefix += "- ";
                 }
             }
 
             // Draw distance from entry
-            String distanceFromObjective = MathHelper.getDistance(playerPos, owner.getPosition(guiGraphicsExtractor.partialTicks())) + suffix + owner.getExtraInformation();
+            String distanceFromObjective = prefix + MathHelper.getDistance(playerPos, owner.getPosition(guiGraphicsExtractor.partialTicks())) + "m" + owner.getExtraInformation();
             int xOnCompass = compassRenderContext.centerStringAroundX(distanceFromObjective, screenX);
 
             guiGraphicsExtractor.text(mc.font, distanceFromObjective, xOnCompass, compassRenderContext.getYRowOnCompass(screenYRow + 1), renderColour, owner.getSettings().shouldShowShadow());
