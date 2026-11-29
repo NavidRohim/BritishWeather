@@ -1,7 +1,6 @@
 package me.brynview.navidrohim.client.screen;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -46,10 +45,6 @@ import org.jspecify.annotations.NonNull;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.time.ZonedDateTime;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class PinManageScreen extends Screen
@@ -115,6 +110,7 @@ public class PinManageScreen extends Screen
     private ColourEditBox gBox;
     private ColourEditBox bBox;
 
+    private final @Nullable Runnable afterAction;
     PinEntry pin;
     boolean isEditing;
 
@@ -122,7 +118,7 @@ public class PinManageScreen extends Screen
     TimeKeeper.TimeMethods timeMethod = TimeKeeper.TimeMethods.GAMETIME;
     TimeUnit selectedTimeUnit = TimeUnit.SECONDS;
 
-    public PinManageScreen(@NotNull LocalPlayer player, @Nullable PinEntry editablePin)
+    public PinManageScreen(@NotNull LocalPlayer player, @Nullable PinEntry editablePin, @Nullable Runnable after)
     {
         super(title);
         this.pinPosition = player.position();
@@ -140,6 +136,8 @@ public class PinManageScreen extends Screen
                 GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST,
                 4
         );
+
+        afterAction = after;
     }
 
     @Override
@@ -171,9 +169,13 @@ public class PinManageScreen extends Screen
 
         this.markerBox = new EditBox(mc.font, CommonComponents.EMPTY);
 
-        this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, red, "Red..", ColorHelper.RED);
-        this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, green, "Green..", ColorHelper.GREEN);
-        this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, blue, "Blue..", ColorHelper.BLUE);
+        this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Red..", ColorHelper.RED);
+        this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Green..", ColorHelper.GREEN);
+        this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Blue..", ColorHelper.BLUE);
+        this.rBox.setIntValue(red);
+        this.bBox.setIntValue(blue);
+        this.gBox.setIntValue(green);
+
         SpriteIconButton colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/dropper"), 12, 12)
                 .bounds(0, 0, 20, 20)
@@ -321,6 +323,11 @@ public class PinManageScreen extends Screen
 
         EntryManager.savePins();
         this.onClose();
+
+        if (afterAction != null)
+        {
+            afterAction.run();
+        }
     }
 
     private void enableColourDropper(boolean enabled)
@@ -395,6 +402,9 @@ public class PinManageScreen extends Screen
 
     private int getHighlightColor()
     {
+        Constants.LOG.info(rBox.getIntValue() + " R");
+        Constants.LOG.info(gBox.getIntValue() + " B");
+        Constants.LOG.info(bBox.getIntValue() + " G");
         return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
     }
 

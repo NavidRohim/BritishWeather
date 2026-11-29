@@ -14,7 +14,6 @@ import me.brynview.navidrohim.client.screen.PinSearchScreen;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
 import me.brynview.navidrohim.util.MathHelper;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -325,7 +324,7 @@ public class Compass
 
             if (BritishWeather.getConfig().shouldShowKeyHelper())
             {
-                KeyHandler.extractKeyHelper(guiGraphics, context);
+                KeyHandler.extractKeyHelper(guiGraphics, context.font, KeyHandler.HOTBAR_WIDTH_HEIGHT_WITH_SPACING);
             }
 
             shouldStartTick = false;
@@ -598,55 +597,70 @@ public class Compass
         zoomAlertTick--;
     }
 
-    public void delete()
+    public void delete(@Nullable AbstractEntry entry)
     {
-        if (highlightedEntry != null)
+        if (entry != null)
         {
-            if (highlightedEntry.isBuiltIn())
+            if (entry.isBuiltIn())
             {
                 context.player.sendOverlayMessage(PIN_NOT_DELETABLE);
                 return;
             }
 
-            EntryManager.removeEntry(this.highlightedEntry);
-            this.highlightedEntry = null;
+            EntryManager.removeEntry(entry);
+
+            if (entry == highlightedEntry)
+            {
+                this.highlightedEntry = null;
+            }
+
+            if (entry == trackedPin)
+            {
+                this.trackedPin = null;
+            }
+
         } else
         {
             notHighlightedWarning();
         }
     }
 
-    public void newPin()
+    public void newPin(@Nullable AbstractEntry ignored)
     {
-        GeneralUtils.setScreenAndShowNoFlicker(new PinManageScreen(context.player, null));
+        GeneralUtils.setScreenAndShowNoFlicker(new PinManageScreen(context.player, null, null));
     }
 
-    public void editPin()
+    public void editPin(@Nullable AbstractEntry entry)
     {
-        if (highlightedEntry != null && highlightedEntry instanceof PinEntry pin)
+        editPin(entry, null);
+    }
+
+    public void editPin(@Nullable AbstractEntry entry, @Nullable Runnable after)
+    {
+        if (entry instanceof PinEntry pin)
         {
             if (!pin.canBeEdited() || pin.isBuiltIn())
             {
                 context.player.sendOverlayMessage(PIN_NOT_EDITABLE);
                 return;
             }
-            GeneralUtils.setScreenAndShowNoFlicker(new PinManageScreen(context.player, pin));
+            GeneralUtils.setScreenAndShowNoFlicker(new PinManageScreen(context.player, pin, after));
         } else
         {
             notHighlightedWarning();
         }
     }
 
-    public void find()
+    public void find(@Nullable AbstractEntry ignored)
     {
         GeneralUtils.setScreenAndShowNoFlicker(new PinSearchScreen(context.player.level().dimension(), context.player));
     }
 
-    public void teleport()
+    public void teleport(@Nullable AbstractEntry entry)
     {
-        if (highlightedEntry != null)
+        if (entry != null)
         {
-            Vec3 pos = this.highlightedEntry.getPosition();
+            Vec3 pos = entry.getPosition();
             context.player.connection.sendCommand("tp @s %s %s %s".formatted(pos.x, pos.y, pos.z));
         } else
         {
@@ -654,9 +668,9 @@ public class Compass
         }
     }
 
-    public void track()
+    public void track(@Nullable AbstractEntry entry)
     {
-        if (highlightedEntry instanceof PinEntry pin)
+        if (entry instanceof PinEntry pin)
         {
             if (pin.isTracked())
             {

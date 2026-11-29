@@ -274,15 +274,15 @@ public class EntryRenderer<T extends AbstractEntry>
     public void drawMarker(GuiGraphicsExtractor guiGraphicsExtractor, Compass.CompassRenderContext compassRenderContext, int x, float yRow)
     {
         int renderY = compassRenderContext.getYRowOnCompass(yRow, MAX_FOCUS_SCALE) - 1;
-        drawMarker(guiGraphicsExtractor, compassRenderContext, x, renderY, true);
+        drawMarker(guiGraphicsExtractor, compassRenderContext, x, renderY);
     }
 
-    public void drawMarker(GuiGraphicsExtractor guiGraphicsExtractor, @Nullable Compass.CompassRenderContext compassRenderContext, int x, int y, boolean shouldCenterX)
+    public void drawMarker(GuiGraphicsExtractor guiGraphicsExtractor, @Nullable Compass.CompassRenderContext compassRenderContext, int x, int y)
     {
         String displayableMarker = compassRenderContext != null ? getDisplayableMarker(owner, compassRenderContext, owner.getMarker().length() <= 15, screenX) : owner.getMarker();
 
         int markerWidth = mc.font.width(displayableMarker);
-        int centeredX = shouldCenterX ? MathHelper.centerWidthAroundX((int) (markerWidth * scale), x) : x;
+        int centeredX = MathHelper.centerWidthAroundX((int) (markerWidth * scale), x);
 
         Matrix3x2fStack pose = guiGraphicsExtractor.pose();
 

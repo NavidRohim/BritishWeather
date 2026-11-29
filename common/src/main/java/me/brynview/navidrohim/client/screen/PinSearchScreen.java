@@ -8,16 +8,24 @@ import me.brynview.navidrohim.client.hud.compass.EntryManager;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
+import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.util.ColorHelper;
+import me.brynview.navidrohim.util.GeneralUtils;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -79,16 +87,23 @@ public class PinSearchScreen extends Screen
     private static final int SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
     private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + (SLOT_SPACING * 2);
 
+    private static final List<KeyHandler.KeybindWrapper> EXCLUDED_BINDINGS = List.of(KeyHandler.CREATE, KeyHandler.EDIT);
+
     private StyledEditBox searchBox;
     private @Nullable AbstractEntry selectedEntryOld;
-    private @Nullable AbstractEntry selectedEntry;
+    public @Nullable AbstractEntry selectedEntry;
+    private final Compass compass;
 
     private final HashMap<String, AbstractEntry> entriesMatching = new HashMap<>();
     private final LocalPlayer localPlayer;
     private final ResourceKey<Level> levelKey;
+    private String typed = "";
 
     private List<Map.Entry<String, AbstractEntry>> hints = List.of();
     private int entryIndex = 0;
+    private int widestMarker = 0;
+    private int masterLayoutWidth = 0;
+
 
     // Scroll animation values
     private static final float SCROLL_EASE_SPEED = 18F; // Higher = snappier. ~18 settles in roughly 200ms.
@@ -112,21 +127,78 @@ public class PinSearchScreen extends Screen
         super(Component.literal("Search"));
         this.levelKey = level;
         this.localPlayer = localPlayer;
+        this.compass = Compass.getInstance();
+    }
+
+    public PinSearchScreen(ResourceKey<Level> level, LocalPlayer localPlayer, String typed, int entryIndex)
+    {
+        super(Component.literal("Search"));
+        this.levelKey = level;
+        this.localPlayer = localPlayer;
+        this.typed = typed;
+        this.entryIndex = entryIndex;
+        this.animatedIndex = entryIndex;
+        this.compass = Compass.getInstance();
     }
 
     @Override
     protected void init()
     {
-        searchBox = new StyledEditBox(font, PIN_SEARCH_NARRATION);
-        searchBox.setWidth(200);
-        searchBox.setResponder(this::typedString);
-        searchBox.setX(10);
-        searchBox.setY(height / 2);
+        LinearLayout master = LinearLayout.horizontal().spacing(3);
 
-        this.addRenderableWidget(searchBox);
+        searchBox = new StyledEditBox(font, PIN_SEARCH_NARRATION);
+        searchBox.setWidth(170);
+        searchBox.setResponder(this::typedString);
+        searchBox.setValue(typed);
+
+        SpriteIconButton deleteButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> deleteWrapper(), true)
+                .bounds(0, 0, 20, 20)
+                .sprite(Identifier.withDefaultNamespace("friends/cancel"), 15, 15)
+                .tooltip(Component.literal("Delete selected pin"))
+                .build();
+
+        SpriteIconButton trackButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.track(selectedEntry), true)
+                .bounds(0, 0, 20, 20)
+                .sprite(Identifier.withDefaultNamespace("icon/search"), 15, 15)
+                .tooltip(Component.literal("Track selected pin"))
+                .build();
+
+        SpriteIconButton teleportButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.teleport(selectedEntry), true)
+                .bounds(0, 0, 20, 20)
+                .sprite(Identifier.withDefaultNamespace("icon/link"), 15, 15)
+                .tooltip(Component.literal("Teleport to selected pin"))
+                .build();
+
+        SpriteIconButton editButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> compass.editPin(selectedEntry, () -> GeneralUtils.setScreenAndShowNoFlicker(new PinSearchScreen(levelKey, localPlayer, typed, entryIndex))), true)
+                .bounds(0, 0, 20, 20)
+                .sprite(Identifier.withDefaultNamespace("icon/draft_report"), 15, 15)
+                .tooltip(Component.literal("Edit selected pin"))
+                .build(); // TODO: when done editing, return to search screen.
+
+        master.addChild(searchBox);
+        master.addChild(deleteButton);
+        master.addChild(trackButton);
+        master.addChild(teleportButton);
+        master.addChild(editButton);
+
+        master.arrangeElements();
+        master.visitWidgets(this::addRenderableWidget);
+        master.setPosition(5, height / 2);
+
         this.setInitialFocus(searchBox);
 
-        typedString("");
+        masterLayoutWidth = master.getWidth();
+
+        refresh();
+        typedString(searchBox.getValue());
+
+    }
+
+    private void deleteWrapper()
+    {
+        compass.delete(selectedEntry);
+        refresh();
+        scrollEntry(0);
     }
 
     private void lookAt(AbstractEntry entry)
@@ -145,8 +217,6 @@ public class PinSearchScreen extends Screen
         oldTilt = localPlayer.getXRot();
 
         changeHeadingAnimationDuration = 0.15F;
-
-
     }
 
     private void resetLookAtAnimation()
@@ -160,13 +230,29 @@ public class PinSearchScreen extends Screen
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event)
+    public boolean keyPressed(@NonNull KeyEvent event)
     {
-        if (event.key() == InputConstants.KEY_RETURN) // enter
+        if (event.hasAltDown())
         {
-            closeWithResult();
-            return true;
-        } else if (event.key() == InputConstants.KEY_DOWN)
+            if (KeyHandler.EDIT.keybind.matches(event))
+            {
+                compass.editPin(selectedEntry);
+            } else if (KeyHandler.DELETE.keybind.matches(event))
+            {
+                compass.delete(selectedEntry);
+                this.onClose();
+            } else if (KeyHandler.DEBUG.keybind.matches(event))
+            {
+                compass.teleport(selectedEntry);
+                this.onClose();
+            } else if (KeyHandler.TRACK.keybind.matches(event))
+            {
+                compass.track(selectedEntry);
+                this.onClose();
+            }
+        }
+
+        if (event.key() == InputConstants.KEY_DOWN)
         {
             return scrollEntry(1);
         } else if (event.key() == InputConstants.KEY_UP)
@@ -179,12 +265,12 @@ public class PinSearchScreen extends Screen
 
     public boolean scrollEntry(int incBy)
     {
-        if (entriesMatching.isEmpty())
+        if (entriesMatching.isEmpty() || hints.isEmpty())
         {
             return false;
         }
 
-        entryIndex = Math.clamp(entryIndex + incBy, 0, hints.size() - 1);
+        entryIndex = Math.clamp(entryIndex + incBy, 0, Math.max(hints.size() - 1, 0));
         selectedEntryOld = selectedEntry;
         selectedEntry = hints.get(entryIndex).getValue();
 
@@ -210,7 +296,6 @@ public class PinSearchScreen extends Screen
         selectedEntryOld = null;
         entriesMatching.clear();
         searchBox.setSuggestion("");
-        animatedIndex = 0.0F; // New results, so snap rather than animate from the old list.
         hints = List.of();
 
         resetLookAtAnimation();
@@ -218,7 +303,7 @@ public class PinSearchScreen extends Screen
 
     private void typedString(String string)
     {
-        reset();
+        typed = string;
 
         if (string.isEmpty())
         {
@@ -227,9 +312,16 @@ public class PinSearchScreen extends Screen
             searchBox.setSuggestion("");
         }
 
+        refresh();
+    }
+
+    private void refresh()
+    {
+        reset();
+
         for (AbstractEntry allEntry : EntryManager.getEntriesInDimension(levelKey))
         {
-            if (string.isEmpty() || allEntry.getMarker().toLowerCase().contains(string.toLowerCase()))
+            if (typed.isEmpty() || allEntry.getMarker().toLowerCase().contains(typed.toLowerCase()))
             {
                 String marker = allEntry.getMarker();
                 if (entriesMatching.containsKey(marker))
@@ -237,19 +329,13 @@ public class PinSearchScreen extends Screen
                     marker += " (%s)".formatted(allEntry.getReadablePosition());
                 }
 
+                widestMarker = (int) Math.max(minecraft.font.width(marker) * FAT_TEXT_SCALE, masterLayoutWidth);
                 entriesMatching.put(marker, allEntry);
             }
         }
 
-        boolean wasEntryLast = entryIndex == hints.size() - 1;
-
         hints = new ArrayList<>(entriesMatching.entrySet());
-        if (wasEntryLast)
-        {
-            entryIndex = hints.size() - 1;
-        }
-        
-        scrollEntry(entryIndex);
+        scrollEntry(0);
     }
 
     private void closeWithResult()
@@ -362,7 +448,7 @@ public class PinSearchScreen extends Screen
         int y = (int) ((1.0 - ndc.y) * 0.5 * height);
         int finalInfoBoxHeight = (SLOT_HEIGHT * 2) + SLOT_SPACING;
 
-        if ( (x < 0 || y < 0 || x + INFO_BOX_WIDTH > width || y + finalInfoBoxHeight > height) && entry == selectedEntry)
+        if ( (x < widestMarker || y < 0 || x + INFO_BOX_WIDTH > width || y + finalInfoBoxHeight > height) && entry == selectedEntry)
         {
             lookAt(selectedEntry);
         }
@@ -394,7 +480,7 @@ public class PinSearchScreen extends Screen
     @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics)
     {
-
+        KeyHandler.extractKeyHelper(graphics, minecraft.font, width - 215, EXCLUDED_BINDINGS);
     }
 
     /**

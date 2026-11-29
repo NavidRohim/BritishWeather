@@ -19,8 +19,8 @@ public class ColourEditBox extends AbstractIntegerEditBox
         this.setValue(String.valueOf(defaultValue));
         this.setWidth(50);
 
-        this.defaultValue = defaultValue;
         this.outlineColour = outlineColour;
+        this.defaultValue = defaultValue;
     }
 
     @Override
