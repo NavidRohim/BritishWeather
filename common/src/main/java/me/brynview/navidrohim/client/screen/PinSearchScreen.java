@@ -6,7 +6,6 @@ import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
-import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.util.ColorHelper;
@@ -16,10 +15,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
@@ -232,7 +228,7 @@ public class PinSearchScreen extends Screen
     @Override
     public boolean keyPressed(@NonNull KeyEvent event)
     {
-        if (event.hasAltDown())
+        if (event.hasAltDown()) // TODO: Change this so it matches KeyHandler.ENTRY_HUD_KEY instead of being hard-coded to Alt. Check event.modifiers() later.
         {
             if (KeyHandler.EDIT.keybind.matches(event))
             {
@@ -336,15 +332,6 @@ public class PinSearchScreen extends Screen
 
         hints = new ArrayList<>(entriesMatching.entrySet());
         scrollEntry(0);
-    }
-
-    private void closeWithResult()
-    {
-        if (selectedEntry != null && selectedEntry instanceof PinEntry trackablePin)
-        {
-            Compass.getInstance().setTrackedPin(trackablePin);
-        }
-        this.onClose();
     }
 
     private void animateYawAndTilt()
@@ -538,6 +525,6 @@ public class PinSearchScreen extends Screen
     @Override
     public boolean isPauseScreen()
     {
-        return false;
+        return true;
     }
 }

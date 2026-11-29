@@ -402,9 +402,6 @@ public class PinManageScreen extends Screen
 
     private int getHighlightColor()
     {
-        Constants.LOG.info(rBox.getIntValue() + " R");
-        Constants.LOG.info(gBox.getIntValue() + " B");
-        Constants.LOG.info(bBox.getIntValue() + " G");
         return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
     }
 
