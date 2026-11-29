@@ -207,7 +207,7 @@ public class PinSearchScreen extends Screen
         resetLookAtAnimation();
 
         targetYaw = entry.getRenderer().angleYawFromHeading;
-        oldYaw = localPlayer.getYRot();
+        oldYaw = Mth.wrapDegrees(localPlayer.getYRot());
 
         targetTilt = entry.getRenderer().angleTiltFromHeading;
         oldTilt = localPlayer.getXRot();
