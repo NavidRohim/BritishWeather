@@ -337,6 +337,7 @@ public class PinSearchScreen extends Screen
     private void animateYawAndTilt()
     {
         currentAnimationTime += lastFrameTime;
+
         if (currentAnimationTime >= changeHeadingAnimationDuration)
         {
             resetLookAtAnimation();
@@ -525,6 +526,6 @@ public class PinSearchScreen extends Screen
     @Override
     public boolean isPauseScreen()
     {
-        return true;
+        return false;
     }
 }
