@@ -68,9 +68,10 @@
   "br.pin_creation_screen.show_background.tooltip": "Show background",
   "br.pin_creation_screen.show_shadow.tooltip": "Show shadow",
   "br.pin_creation_screen.only_show_in_search_screen.selected.tooltip": "If pin will only show in search screen, and not the compass.",
+  "br.pin_creation_screen.should_snap_to_axis.selected.tooltip": "When teleported to, player's direction will be set to the direction at the time of pin creation.",
   "br.pin_creation_screen.colour_picker.tooltip": "Pick colour from game window.",
   "br.pin_creation_screen.press_any_to_exit": "Press any key to exit colour picker. Click to select colour.",
-  "br.pin_creation_screen.calendar": "Pick expiry time on calendar. Only possible when using real time.",
+  "br.pin_creation_screen.calendar": "Pick expiry date on calendar. Only possible when using real time.",
   "br.no_config_screen.no_config": "YACL is not installed!",
 
   "br.search_screen.pin_search.narration": "Pin search box",
@@ -81,7 +82,7 @@
   "br.dialogue.not_highlighted": "Select a pin and try again",
   "br.dialogue.pin_not_editable": "This pin is not editable.",
   "br.dialogue.pin_not_deletable": "This pin is built-in and cannot be deleted.",
-
+  "br.dialogue.not_allowed": "You do not have the correct permissions.",
   "br.ui.calendar.nav_month": "Month",
   "br.ui.calendar.nav_year": "Year"
 }

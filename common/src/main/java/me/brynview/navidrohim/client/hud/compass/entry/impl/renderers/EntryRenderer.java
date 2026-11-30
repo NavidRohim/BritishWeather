@@ -9,6 +9,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.animations.Highlight
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -312,24 +313,7 @@ public class EntryRenderer<T extends AbstractEntry>
 
         if (!this.owner.getSettings().isPersistent())
         {
-            // Might be kinda scuffed. There isn't a normal way to draw a dotted line AFAIK so here we are.
-            // Not done properly, need to fix some stuff. Proof of concept to see if it looks alright
-
-            // Draw horizontal dots, which can change with the width of the marker.
-            for (int iH = 0; iH < finalWidth; iH = iH + 2)
-            {
-                int currentX = initialX + iH;
-                guiGraphicsExtractor.horizontalLine(currentX, currentX, initialY - 1, renderColour);
-                guiGraphicsExtractor.horizontalLine(currentX, currentX, initialY + finalHeight, renderColour);
-            }
-
-            // Draw vertical dots.
-            for (int iV = 0; iV < finalHeight + 2; iV = iV + 2)
-            {
-                int currentY = (initialY - 1) + iV;
-                guiGraphicsExtractor.verticalLine(initialX, currentY, currentY, renderColour);
-                guiGraphicsExtractor.verticalLine(x + markerWidth + LEFT_RIGHT_MARGINS, currentY, currentY, renderColour);
-            }
+            drawDottedOutline(guiGraphicsExtractor, initialX, initialY, finalWidth, finalHeight, renderColour);
         } else {
             guiGraphicsExtractor.outline(initialX, initialY - 1, finalWidth, finalHeight + 2, renderColour); // draw normal solid outline
         }
@@ -403,5 +387,27 @@ public class EntryRenderer<T extends AbstractEntry>
     public int getX()
     {
         return screenX;
+    }
+
+    public static void drawDottedOutline(GuiGraphicsExtractor guiGraphicsExtractor, int x, int y, int width, int height, int colour)
+    {
+        // Might be kinda scuffed. There isn't a normal way to draw a dotted line AFAIK so here we are.
+        // Not done properly, need to fix some stuff. Proof of concept to see if it looks alright
+
+        // Draw horizontal dots, which can change with the width of the marker.
+        for (int iH = 0; iH < width; iH = iH + 2)
+        {
+            int currentX = x + iH;
+            guiGraphicsExtractor.horizontalLine(currentX, currentX, y - 1, colour);
+            guiGraphicsExtractor.horizontalLine(currentX, currentX, y + height, colour);
+        }
+
+        // Draw vertical dots.
+        for (int iV = 0; iV < height + 2; iV = iV + 2)
+        {
+            int currentY = (y - 1) + iV;
+            guiGraphicsExtractor.verticalLine(x, currentY, currentY, colour);
+            guiGraphicsExtractor.verticalLine(x + width, currentY, currentY, colour);
+        }
     }
 }

@@ -74,7 +74,7 @@ public class LastSleptBedPin extends TimedPin
                 level,
                 position,
                 ColorHelper.FADED_WHITE,
-                EntrySettings.defaults().setShowDistance(true),
+                EntrySettings.builtin(),
                 TrackedJourney.empty(),
                 new GameTime(TimeUnit.MINUTES, 30)
         );

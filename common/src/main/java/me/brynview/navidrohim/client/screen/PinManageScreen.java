@@ -17,6 +17,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.TrackedJourney;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.TimedPin;
 import me.brynview.navidrohim.client.hud.compass.entry.TimeKeeper;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.client.screen.elements.impl.StyledCheckbox;
 import me.brynview.navidrohim.client.screen.elements.impl.ColourEditBox;
 import me.brynview.navidrohim.client.screen.elements.AbstractIntegerEditBox;
@@ -42,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import javax.tools.Tool;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -84,6 +86,7 @@ public class PinManageScreen extends Screen
     private static final Tooltip selectedPersistent = Tooltip.create(Component.translatable("br.pin_creation_screen.persistent_checkbox.selected.tooltip"));
     private static final Tooltip unselectedPersistent = Tooltip.create(Component.translatable("br.pin_creation_screen.persistent_checkbox.unselected.tooltip"));
     private static final Tooltip onlyShowInSearchScreenSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.only_show_in_search_screen.selected.tooltip"));
+    private static final Tooltip shouldSnapToAxisSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_snap_to_axis.selected.tooltip"));
     private static final Tooltip calendarRealTime = Tooltip.create(Component.translatable("br.pin_creation_screen.calendar"));
 
     private int pickerColour = 255;
@@ -99,6 +102,7 @@ public class PinManageScreen extends Screen
     private boolean showBackground = EntrySettings.SHOW_BACKGROUND_DEFAULT;
     private boolean showShadow = EntrySettings.SHOW_SHADOWS_DEFAULT;
     private boolean onlyShowInSearchScreen = EntrySettings.ONLY_SHOW_IN_PIN_SEARCH;
+    private boolean shouldSnapToAxis = EntrySettings.SHOULD_SNAP_TO_AXIS;
 
     private String marker = "Pin label..";
 
@@ -163,6 +167,7 @@ public class PinManageScreen extends Screen
             persistent = settings.isPersistent();
             showDistance = settings.shouldShowDistance();
             onlyShowInSearchScreen = settings.shouldOnlyShowInSearchScreen();
+            shouldSnapToAxis = settings.shouldSnapToAxis();
         }
 
         LinearLayout masterLayout = LinearLayout.horizontal().spacing(7);
@@ -219,15 +224,18 @@ public class PinManageScreen extends Screen
         StyledCheckbox shouldDisappearWhenOOB = StyledCheckbox.buildCheckbox((b) -> disappearWhenOOB = b.isChecked, shouldDisappearWhenOOBTooltipSelected, shouldDisappearWhenOOBTooltipUnselected, disappearWhenOOB);
         StyledCheckbox shouldShowShadow = StyledCheckbox.buildCheckbox((b) -> showShadow = b.isChecked, showShadowSelected, showShadowSelected, showShadow);
         StyledCheckbox onlyShowInSearch = StyledCheckbox.buildCheckbox((b) -> onlyShowInSearchScreen = b.isChecked, onlyShowInSearchScreenSelected, onlyShowInSearchScreenSelected, onlyShowInSearchScreen);
+        StyledCheckbox shouldSnapToAxisCheckbox = StyledCheckbox.buildCheckbox((b) -> shouldSnapToAxis = b.isChecked, shouldSnapToAxisSelected, shouldSnapToAxisSelected, shouldSnapToAxis);
 
         if (!isEditing) {
-            personalisationLayout.addChild(isPersistentCheckbox, 0, 0, d -> d.padding(2));
+            personalisationLayout.addChild(isPersistentCheckbox, 0, 1, d -> d.padding(2));
         }
-        personalisationLayout.addChild(shouldShowDistCheckbox, 1, 0, d -> d.padding(2));
-        personalisationLayout.addChild(shouldDisappearWhenOOB, 2, 0, d -> d.padding(2));
-        personalisationLayout.addChild(showBg, 3, 0, d -> d.padding(2));
-        personalisationLayout.addChild(shouldShowShadow, 4, 0, d -> d.padding(2));
-        personalisationLayout.addChild(onlyShowInSearch, 5, 0, d -> d.padding(2));
+        personalisationLayout.addChild(shouldShowDistCheckbox, 1, 1, d -> d.padding(2));
+        personalisationLayout.addChild(shouldDisappearWhenOOB, 2, 1, d -> d.padding(2));
+        personalisationLayout.addChild(showBg, 3, 1, d -> d.padding(2));
+        personalisationLayout.addChild(shouldShowShadow, 4, 1, d -> d.padding(2));
+        personalisationLayout.addChild(onlyShowInSearch, 5, 1, d -> d.padding(2));
+        personalisationLayout.addChild(shouldSnapToAxisCheckbox, 0, 0, d -> d.padding(2));
+        ///
 
         colourLayout.addChild(this.rBox);
         colourLayout.addChild(this.gBox);
@@ -273,18 +281,27 @@ public class PinManageScreen extends Screen
         }
     }
 
-    private void create()
+    private EntrySettings getSettings()
     {
-        long expiryTime = timeMethod == TimeKeeper.TimeMethods.REALTIME ? Math.max(this.integerEditBox.getIntValue(), calendarTimeSeconds) : this.integerEditBox.getIntValue();
 
-        EntrySettings settings = new EntrySettings()
+        return new EntrySettings()
                 .setDisappearWhenOOB(disappearWhenOOB)
                 .setShowBackground(showBackground)
                 .setShowDistance(showDistance)
                 .setPersistent(persistent)
                 .setShadow(showShadow)
-                .setOnlyInSearchScreen(onlyShowInSearchScreen);
+                .setOnlyInSearchScreen(onlyShowInSearchScreen)
+                .setShouldSnapToAxis(shouldSnapToAxis);
+    }
 
+    private void create()
+    {
+
+        long expiryTime = timeMethod == TimeKeeper.TimeMethods.REALTIME ? Math.max(this.integerEditBox.getIntValue(), calendarTimeSeconds) : this.integerEditBox.getIntValue();
+        assert minecraft.player != null : "Player can never be null.";
+        @NotNull LocalPlayer player = minecraft.player;
+
+        EntrySettings settings = getSettings().setYawAndTilt(player.getYRot(), player.getXRot());
         Vec3 finalPos = easterEggPositions.getOrDefault(getMarker(), pinPosition);
 
         if (expiryTime == 0)
@@ -299,13 +316,8 @@ public class PinManageScreen extends Screen
 
     private void edit()
     {
-        pin.getSettings()
-                .setShowBackground(showBackground)
-                .setShowDistance(showDistance)
-                .setDisappearWhenOOB(disappearWhenOOB)
-                .setPersistent(persistent)
-                .setShadow(showShadow)
-                .setOnlyInSearchScreen(onlyShowInSearchScreen);
+        EntrySettings oldSettings = pin.getSettings();
+        pin.setSettings(getSettings().setYawAndTilt(oldSettings.getYawAndTilt())); // not ideal. A lot of this code is shit
 
         pin.setMarker(getMarker());
         pin.setHighlightColor(getHighlightColor());
@@ -492,9 +504,16 @@ public class PinManageScreen extends Screen
 
         if (showBackground)
         {
+            // wooo hardcoded everything without variables or comments
             int x = (textCorner + finalMarkerLen * 2) + 2;
             guiGraphicsExtractor.fill(textCorner - 2, backgroundY - 2, x, backgroundY + mc.font.lineHeight, ColorHelper.getBackgroundColour(colour));
-            guiGraphicsExtractor.outline(textCorner - 3, backgroundY - 3, (finalMarkerLen * 2) + 6, mc.font.lineHeight + 4, colour);
+
+            if (!persistent)
+            {
+                EntryRenderer.drawDottedOutline(guiGraphicsExtractor, textCorner - 3, backgroundY - 2, (finalMarkerLen * 2) + 5, mc.font.lineHeight + 2, colour);
+            } else {
+                guiGraphicsExtractor.outline(textCorner - 3, backgroundY - 3, (finalMarkerLen * 2) + 6, mc.font.lineHeight + 4, colour);
+            }
         }
 
         if (showDistance)

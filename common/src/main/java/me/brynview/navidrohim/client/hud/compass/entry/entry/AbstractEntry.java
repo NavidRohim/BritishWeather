@@ -20,6 +20,7 @@ public abstract class AbstractEntry implements TickableAndExpirable
     protected final String entryId; // Unique entry ID. Not used for anything at the moment.
 
     protected static final Compass compass = Compass.getInstance();
+
     protected EntryRenderer<?> renderer;
     protected EntrySettings settings;
 
@@ -112,6 +113,11 @@ public abstract class AbstractEntry implements TickableAndExpirable
     public EntrySettings getSettings()
     {
         return settings;
+    }
+
+    public void setSettings(EntrySettings settings)
+    {
+        this.settings = settings;
     }
 
     @Override

@@ -3,6 +3,7 @@ package me.brynview.navidrohim.client.hud.compass;
 import me.brynview.navidrohim.BritishWeather;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.ClientCommon;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.LastSleptBedPin;
 import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
@@ -22,6 +23,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -230,6 +233,7 @@ public class Compass
     private static final Component NOT_LOOKING_AT_PIN = Component.translatable("br.dialogue.not_highlighted");
     private static final Component PIN_NOT_EDITABLE = Component.translatable("br.dialogue.pin_not_editable");
     private static final Component PIN_NOT_DELETABLE = Component.translatable("br.dialogue.pin_not_deletable");
+    private static final Component NOT_ALLOWED = Component.translatable("br.dialogue.not_allowed");
 
     private static Compass INSTANCE;
 
@@ -666,7 +670,22 @@ public class Compass
         if (entry != null)
         {
             Vec3 pos = entry.getPosition();
-            context.player.connection.sendCommand("tp @s %s %s %s".formatted(pos.x, pos.y, pos.z));
+            if (context.player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+            {
+                float yRot = entry.getSettings().getYawAndTilt().y;
+                float xRot = entry.getSettings().getYawAndTilt().x;
+                context.player.connection.sendCommand("tp @s %s %s %s".formatted(pos.x, pos.y, pos.z));
+
+                if ((yRot == EntrySettings.DEFAULT_ROT && xRot == EntrySettings.DEFAULT_ROT) || !entry.getSettings().shouldSnapToAxis())
+                {
+                    return;
+                }
+
+                context.player.setYRot(yRot);
+                context.player.setXRot(xRot);
+            } else {
+                context.player.sendOverlayMessage(NOT_ALLOWED);
+            }
         } else
         {
             notHighlightedWarning();
