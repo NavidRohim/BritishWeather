@@ -499,6 +499,11 @@ public class Compass
         // Pass 1: calculate state for every entry and find the highlightable entry closest to the heading.
         for (AbstractEntry entry : entries)
         {
+            if (entry.getSettings().shouldOnlyShowInSearchScreen())
+            {
+                continue;
+            }
+
             EntryRenderer<?> renderer = entry.getRenderer();
             entry.getRenderer().renderTick(player);
 
@@ -520,7 +525,7 @@ public class Compass
         // Pass 2: draw everything else, then the focused entry last so it sits on top.
         for (AbstractEntry entry : entries)
         {
-            if (entry != closest && entry != tracked)
+            if (entry != closest && entry != tracked && !entry.getSettings().shouldOnlyShowInSearchScreen())
             {
                 entry.getRenderer().draw(guiGraphicsExtractor, player, shouldStartTick, context);
             }

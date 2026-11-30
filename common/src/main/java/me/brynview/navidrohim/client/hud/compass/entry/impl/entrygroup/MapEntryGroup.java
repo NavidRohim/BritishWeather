@@ -127,7 +127,6 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                                     {
                                         if (saved.type().is(d.getSpriteLocation()))
                                         {
-                                            Constants.LOG.info(String.valueOf(d.getSpriteLocation()));
                                             this.addEntry(new MapEntry(pos, d.getSpriteLocation(), mapId));
                                         }
                                     }
