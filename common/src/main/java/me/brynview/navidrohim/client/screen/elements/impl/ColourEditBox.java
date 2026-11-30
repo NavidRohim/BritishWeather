@@ -8,26 +8,27 @@ import org.jspecify.annotations.NonNull;
 
 public class ColourEditBox extends AbstractIntegerEditBox
 {
-    private final int defaultValue;
+    private final int maxIntegerValue;
     private final int outlineColour;
 
-    public ColourEditBox(Font font, Component narration, int defaultValue, String hint, int outlineColour)
+    public ColourEditBox(Font font, Component narration, int maxIntegerValue, int defaultValue, String hint, int outlineColour)
     {
         super(font, narration);
         this.setMaxLength(3);
         this.setHint(Component.literal(hint));
-        this.setValue(String.valueOf(defaultValue));
+        this.setValue(String.valueOf(maxIntegerValue));
         this.setWidth(50);
 
         this.outlineColour = outlineColour;
-        this.defaultValue = defaultValue;
+        this.maxIntegerValue = maxIntegerValue;
+        this.setIntValue(defaultValue);
     }
 
     @Override
     public int getIntValue()
     {
         int v = super.getIntValue();
-        return Math.min(v, this.defaultValue);
+        return Math.min(v, this.maxIntegerValue);
     }
 
     @Override

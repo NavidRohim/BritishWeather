@@ -23,6 +23,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -174,7 +175,10 @@ public class PinSearchScreen extends Screen
         master.addChild(searchBox);
         master.addChild(deleteButton);
         master.addChild(trackButton);
-        master.addChild(teleportButton);
+        if (minecraft.player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+        {
+            master.addChild(teleportButton);
+        }
         master.addChild(editButton);
 
         master.arrangeElements();
@@ -187,6 +191,8 @@ public class PinSearchScreen extends Screen
 
         refresh();
         typedString(searchBox.getValue());
+        scrollEntry(hints.size() / 2);
+        animatedIndex = (float) hints.size() / 2;
 
     }
 

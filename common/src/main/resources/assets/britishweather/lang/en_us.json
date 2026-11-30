@@ -57,6 +57,7 @@
   "br.keybind.edit_pin": "Edit pin",
   "br.keybind.track_pin": "Track / untrack pin",
   "br.keybind.zoom_modifier": "Zoom + (scroll up / down)",
+  "br.keybind.teleport": "Teleport to pin",
 
   "br.compass.time_methods.gametime.tooltip": "Timer will only countdown whilst in-game.",
   "br.compass.time_methods.realtime.tooltip": "Timer will countdown in-game and while offline.",

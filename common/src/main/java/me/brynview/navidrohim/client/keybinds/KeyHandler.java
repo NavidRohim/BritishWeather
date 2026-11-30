@@ -22,7 +22,7 @@ public class KeyHandler
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "keybinds"));
     private static final String KEY_BASE = "br.keybind.";
     private static final int SPACING = 4;
-    public static final int HOTBAR_WIDTH_HEIGHT_WITH_SPACING = 20;
+    public static final int HOTBAR_WIDTH_HEIGHT_WITH_SPACING = 13;
 
     private static String getBindingKey(String bindingBaseName)
     {
@@ -70,9 +70,10 @@ public class KeyHandler
     public static final KeybindWrapper FIND = new KeybindWrapper("find_pin", InputConstants.KEY_X, Compass::find, true);
     public static final KeybindWrapper EDIT = new KeybindWrapper("edit_pin", InputConstants.KEY_B, Compass::editPin, true);
     public static final KeybindWrapper TRACK = new KeybindWrapper("track_pin", InputConstants.KEY_MINUS, Compass::track, true);
-    public static final KeybindWrapper DEBUG = new KeybindWrapper("debug", InputConstants.KEY_EQUALS, Compass::teleport, false);
+    public static final KeybindWrapper DEBUG = new KeybindWrapper("debug", InputConstants.KEY_END, (_, _) -> {}, false);
+    public static final KeybindWrapper TELEPORT = new KeybindWrapper("teleport", InputConstants.KEY_TAB, Compass::teleport, true);
 
-    public static final List<KeybindWrapper> KEYBIND_WRAPPERS = List.of(DELETE, CREATE, FIND, EDIT, TRACK, DEBUG);
+    public static final List<KeybindWrapper> KEYBIND_WRAPPERS = List.of(DELETE, CREATE, FIND, EDIT, TRACK, DEBUG, TELEPORT);
 
     private static void doKeyCheck()
     {

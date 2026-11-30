@@ -43,7 +43,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import javax.tools.Tool;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -52,12 +51,13 @@ import java.util.concurrent.TimeUnit;
 public class PinManageScreen extends Screen
 {
 
-    private final ImmutableMap<String, Vec3> easterEggPositions = ImmutableMap.of(
+    private final static ImmutableMap<String, Vec3> easterEggPositions = ImmutableMap.of(
             "Spyglass Point", new Vec3(50.71108, 60, 1.89721),
             "Cooper dean", new Vec3(50.7485, 60, 1.8320),
             "Desiro", new Vec3(50.7275, 60, 1.8639),
             "Yeomans road", new Vec3(50.756656, 60, 1.840821),
-            "Two Riversmeet", new Vec3(50.73319, 60, 1.76834)
+            "Two Riversmeet", new Vec3(50.73319, 60, 1.76834),
+            "Avon Causeway", new Vec3(50.78001, 60, 1.78842)
     );
 
     private final Vec3 pinPosition;
@@ -96,14 +96,6 @@ public class PinManageScreen extends Screen
 
     private long calendarTimeSeconds = 0L;
 
-    private boolean persistent = EntrySettings.PERSISTENT_DEFAULT;
-    private boolean disappearWhenOOB = EntrySettings.SHOULD_DISAPPEAR_OOB;
-    private boolean showDistance = EntrySettings.SHOW_DISTANCE_DEFAULT;
-    private boolean showBackground = EntrySettings.SHOW_BACKGROUND_DEFAULT;
-    private boolean showShadow = EntrySettings.SHOW_SHADOWS_DEFAULT;
-    private boolean onlyShowInSearchScreen = EntrySettings.ONLY_SHOW_IN_PIN_SEARCH;
-    private boolean shouldSnapToAxis = EntrySettings.SHOULD_SNAP_TO_AXIS;
-
     private String marker = "Pin label..";
 
     GpuBuffer pixelBuffer;
@@ -118,6 +110,7 @@ public class PinManageScreen extends Screen
 
     private final @Nullable Runnable afterAction;
     PinEntry pin;
+    EntrySettings settings;
     boolean isEditing;
 
     IntegerEditBox integerEditBox;
@@ -144,6 +137,13 @@ public class PinManageScreen extends Screen
         );
 
         afterAction = after;
+
+        if (isEditing)
+        {
+            settings = editablePin.getSettings();
+        } else {
+            settings = EntrySettings.defaults().setYawAndTilt(player.getRotationVector());
+        }
     }
 
     @Override
@@ -153,21 +153,12 @@ public class PinManageScreen extends Screen
         {
             // Colour
             int colour = pin.getHighlightColor();
-            EntrySettings settings = pin.getSettings();
 
             red = ARGB.red(colour);
             green = ARGB.green(colour);
             blue = ARGB.blue(colour);
 
             marker = pin.getMarker();
-
-            showShadow = settings.shouldShowShadow();
-            disappearWhenOOB = settings.shouldDisappearWhenOOB();
-            showBackground = settings.shouldShowBackground();
-            persistent = settings.isPersistent();
-            showDistance = settings.shouldShowDistance();
-            onlyShowInSearchScreen = settings.shouldOnlyShowInSearchScreen();
-            shouldSnapToAxis = settings.shouldSnapToAxis();
         }
 
         LinearLayout masterLayout = LinearLayout.horizontal().spacing(7);
@@ -176,13 +167,11 @@ public class PinManageScreen extends Screen
         LinearLayout central = LinearLayout.vertical().spacing(5);
 
         this.markerBox = new EditBox(mc.font, CommonComponents.EMPTY);
+        markerBox.setValue(marker);
 
-        this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Red..", ColorHelper.RED);
-        this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Green..", ColorHelper.GREEN);
-        this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, "Blue..", ColorHelper.BLUE);
-        this.rBox.setIntValue(red);
-        this.bBox.setIntValue(blue);
-        this.gBox.setIntValue(green);
+        this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, red, "Red..", ColorHelper.RED);
+        this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, green, "Green..", ColorHelper.GREEN);
+        this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, blue, "Blue..", ColorHelper.BLUE);
 
         SpriteIconButton colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/dropper"), 12, 12)
@@ -218,13 +207,13 @@ public class PinManageScreen extends Screen
                     selectFromCalenderButton.active = newTimeMethod == TimeKeeper.TimeMethods.REALTIME;
                 });
 
-        StyledCheckbox showBg = StyledCheckbox.buildCheckbox((b) -> showBackground = b.isChecked, showBackgroundSelected, showBackgroundSelected, showBackground);
-        StyledCheckbox isPersistentCheckbox = StyledCheckbox.buildCheckbox((b) -> persistent = b.isChecked, selectedPersistent, unselectedPersistent, persistent);
-        StyledCheckbox shouldShowDistCheckbox = StyledCheckbox.buildCheckbox((b) -> showDistance = b.isChecked, shouldShowDistSelected, shouldShowDistSelected, showDistance);
-        StyledCheckbox shouldDisappearWhenOOB = StyledCheckbox.buildCheckbox((b) -> disappearWhenOOB = b.isChecked, shouldDisappearWhenOOBTooltipSelected, shouldDisappearWhenOOBTooltipUnselected, disappearWhenOOB);
-        StyledCheckbox shouldShowShadow = StyledCheckbox.buildCheckbox((b) -> showShadow = b.isChecked, showShadowSelected, showShadowSelected, showShadow);
-        StyledCheckbox onlyShowInSearch = StyledCheckbox.buildCheckbox((b) -> onlyShowInSearchScreen = b.isChecked, onlyShowInSearchScreenSelected, onlyShowInSearchScreenSelected, onlyShowInSearchScreen);
-        StyledCheckbox shouldSnapToAxisCheckbox = StyledCheckbox.buildCheckbox((b) -> shouldSnapToAxis = b.isChecked, shouldSnapToAxisSelected, shouldSnapToAxisSelected, shouldSnapToAxis);
+        StyledCheckbox showBg = StyledCheckbox.buildCheckbox((b) -> settings.setShowBackground(b.isChecked), showBackgroundSelected, showBackgroundSelected, settings.shouldShowBackground());
+        StyledCheckbox isPersistentCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setPersistent(b.isChecked), selectedPersistent, unselectedPersistent, settings.isPersistent());
+        StyledCheckbox shouldShowDistCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setShowDistance(b.isChecked), shouldShowDistSelected, shouldShowDistSelected, settings.shouldShowDistance());
+        StyledCheckbox shouldDisappearWhenOOB = StyledCheckbox.buildCheckbox((b) -> settings.setDisappearWhenOOB(b.isChecked), shouldDisappearWhenOOBTooltipSelected, shouldDisappearWhenOOBTooltipUnselected, settings.shouldDisappearWhenOOB());
+        StyledCheckbox shouldShowShadow = StyledCheckbox.buildCheckbox((b) -> settings.setShadow(b.isChecked), showShadowSelected, showShadowSelected, settings.shouldShowShadow());
+        StyledCheckbox onlyShowInSearch = StyledCheckbox.buildCheckbox((b) -> settings.setOnlyInSearchScreen(b.isChecked), onlyShowInSearchScreenSelected, onlyShowInSearchScreenSelected, settings.shouldOnlyShowInSearchScreen());
+        StyledCheckbox shouldSnapToAxisCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setShouldSnapToAxis(b.isChecked), shouldSnapToAxisSelected, shouldSnapToAxisSelected, settings.shouldSnapToAxis());
 
         if (!isEditing) {
             personalisationLayout.addChild(isPersistentCheckbox, 0, 1, d -> d.padding(2));
@@ -235,7 +224,7 @@ public class PinManageScreen extends Screen
         personalisationLayout.addChild(shouldShowShadow, 4, 1, d -> d.padding(2));
         personalisationLayout.addChild(onlyShowInSearch, 5, 1, d -> d.padding(2));
         personalisationLayout.addChild(shouldSnapToAxisCheckbox, 0, 0, d -> d.padding(2));
-        ///
+
 
         colourLayout.addChild(this.rBox);
         colourLayout.addChild(this.gBox);
@@ -258,12 +247,6 @@ public class PinManageScreen extends Screen
 
         // Position elements within main layout and render
 
-        markerBox.setValue(marker);
-        shouldDisappearWhenOOB.setChecked(disappearWhenOOB);
-        shouldShowDistCheckbox.setChecked(showDistance);
-        showBg.setChecked(showBackground);
-        shouldShowShadow.setChecked(showShadow);
-
         masterLayout.arrangeElements();
         FrameLayout.centerInRectangle(masterLayout, 0, height / 4, width, mc.getWindow().getGuiScaledHeight() / 4);
         masterLayout.visitWidgets(this::addRenderableWidget);
@@ -281,27 +264,10 @@ public class PinManageScreen extends Screen
         }
     }
 
-    private EntrySettings getSettings()
-    {
-
-        return new EntrySettings()
-                .setDisappearWhenOOB(disappearWhenOOB)
-                .setShowBackground(showBackground)
-                .setShowDistance(showDistance)
-                .setPersistent(persistent)
-                .setShadow(showShadow)
-                .setOnlyInSearchScreen(onlyShowInSearchScreen)
-                .setShouldSnapToAxis(shouldSnapToAxis);
-    }
-
     private void create()
     {
 
         long expiryTime = timeMethod == TimeKeeper.TimeMethods.REALTIME ? Math.max(this.integerEditBox.getIntValue(), calendarTimeSeconds) : this.integerEditBox.getIntValue();
-        assert minecraft.player != null : "Player can never be null.";
-        @NotNull LocalPlayer player = minecraft.player;
-
-        EntrySettings settings = getSettings().setYawAndTilt(player.getYRot(), player.getXRot());
         Vec3 finalPos = easterEggPositions.getOrDefault(getMarker(), pinPosition);
 
         if (expiryTime == 0)
@@ -316,9 +282,6 @@ public class PinManageScreen extends Screen
 
     private void edit()
     {
-        EntrySettings oldSettings = pin.getSettings();
-        pin.setSettings(getSettings().setYawAndTilt(oldSettings.getYawAndTilt())); // not ideal. A lot of this code is shit
-
         pin.setMarker(getMarker());
         pin.setHighlightColor(getHighlightColor());
     }
@@ -486,7 +449,7 @@ public class PinManageScreen extends Screen
 
         compass.render(guiGraphicsExtractor, scaledWidth, BritishWeather.getConfig().getCompassY(), true);
 
-        if (onlyShowInSearchScreen)
+        if (settings.shouldOnlyShowInSearchScreen())
         {
             return;
         }
@@ -502,13 +465,13 @@ public class PinManageScreen extends Screen
         int dummyXWidthHalf = entryDummyX - DUMMY_MARKER_WIDTH_HALF;
         int backgroundY = compass.context.getYRowOnCompass(-1) - 1;
 
-        if (showBackground)
+        if (settings.shouldShowBackground())
         {
             // wooo hardcoded everything without variables or comments
             int x = (textCorner + finalMarkerLen * 2) + 2;
             guiGraphicsExtractor.fill(textCorner - 2, backgroundY - 2, x, backgroundY + mc.font.lineHeight, ColorHelper.getBackgroundColour(colour));
 
-            if (!persistent)
+            if (!settings.isPersistent())
             {
                 EntryRenderer.drawDottedOutline(guiGraphicsExtractor, textCorner - 3, backgroundY - 2, (finalMarkerLen * 2) + 5, mc.font.lineHeight + 2, colour);
             } else {
@@ -516,12 +479,12 @@ public class PinManageScreen extends Screen
             }
         }
 
-        if (showDistance)
+        if (settings.shouldShowDistance())
         {
-            guiGraphicsExtractor.text(mc.font, DUMMY_DISTANCE_MARKER, dummyXWidthHalf, compass.context.getYRowOnCompass(1), colour, showShadow);
+            guiGraphicsExtractor.text(mc.font, DUMMY_DISTANCE_MARKER, dummyXWidthHalf, compass.context.getYRowOnCompass(1), colour, settings.shouldShowShadow());
         }
 
-        guiGraphicsExtractor.text(mc.font, marker, textCorner, backgroundY, colour, showShadow);
+        guiGraphicsExtractor.text(mc.font, marker, textCorner, backgroundY, colour, settings.shouldShowShadow());
         guiGraphicsExtractor.verticalLine(entryDummyX, compass.context.getYRowOnCompass(0) - 2, compass.context.getYRowOnCompass(0.5), colour);
     }
 

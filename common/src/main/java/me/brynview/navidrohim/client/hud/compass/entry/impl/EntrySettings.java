@@ -128,12 +128,6 @@ public class EntrySettings
         return axis;
     }
 
-    public EntrySettings setYawAndTilt(float yaw, float tilt)
-    {
-        this.axis = new Vec2(tilt, yaw);
-        return this;
-    }
-
     public EntrySettings setYawAndTilt(Vec2 axis)
     {
         this.axis = axis;
