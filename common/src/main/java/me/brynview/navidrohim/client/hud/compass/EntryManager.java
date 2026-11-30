@@ -202,7 +202,7 @@ public class EntryManager
         String id = entry.getId(); // Check if the entry is a singleton and will not just override an existing singleton.
         if (entry.isSingleton())
         {
-            if (!PROVIDERS.containsKey(id)) // Check if singleton exists, if not, put.
+            if (!PROVIDERS.containsKey(id) || entry.isBuiltIn()) // Check if singleton exists, if not, put.
             {
                 PROVIDERS_DIMENSION_SORTED.computeIfAbsent(entry.getLevel(), _ -> new HashMap<>()).put(id, entry);
                 PROVIDERS.put(id, entry);
