@@ -81,7 +81,7 @@ public class PinSearchScreen extends Screen
 
     private static final int HORIZONTAL_SLOT_SPACING = 4; // for each side. 8 total.
     private static final int VERTICAL_SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
-    private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + (VERTICAL_SLOT_SPACING * 2);
+    private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + VERTICAL_SLOT_SPACING;
 
     private static final List<KeyHandler.KeybindWrapper> EXCLUDED_BINDINGS = List.of(KeyHandler.CREATE, KeyHandler.EDIT);
 
@@ -191,8 +191,12 @@ public class PinSearchScreen extends Screen
 
         refresh();
         typedString(searchBox.getValue());
-        scrollEntry(hints.size() / 2);
-        animatedIndex = (float) hints.size() / 2;
+
+        if (entryIndex == 0) // entryIndex may not be 0 if it's created from the edit screen callback. If it is, use the entryIndex value provided instead of the middle value.
+        {
+            scrollEntry(hints.size() / 2);
+            animatedIndex = entryIndex;
+        }
 
     }
 
@@ -450,7 +454,7 @@ public class PinSearchScreen extends Screen
         {
             // Something wrong with the math here.
             AbstractEntry.PinSlots entrySlots = selectedEntry.getPinSlots();
-            int finalInfoBoxHeight = (SLOT_HEIGHT * entrySlots.size()) + (VERTICAL_SLOT_SPACING * entrySlots.size());
+            int finalInfoBoxHeight = (SLOT_HEIGHT * entrySlots.size()) + (VERTICAL_SLOT_SPACING * 2);
             int finalInfoBoxWidth = entrySlots.widestSlot() + (HORIZONTAL_SLOT_SPACING * 2); // 8 is spacing on both sides. 4 on left, 4 on right.
 
             if ( (x < widestMarker || y < 0 || x + finalInfoBoxWidth > width || y + finalInfoBoxHeight > height) && entry == selectedEntry)
@@ -475,10 +479,10 @@ public class PinSearchScreen extends Screen
             graphics.text(minecraft.font, entry.getMarker(), x + EntryRenderer.LEFT_RIGHT_MARGINS, y - minecraft.font.lineHeight, textColour, false);
 
             // draw actual info slot text
-            int baseSlotYPos = y + entrySlots.size() % 2;
+            int baseSlotYPos = y + 4;
             for (int i = 0; i < entrySlots.size(); i++)
             {
-                graphics.text(minecraft.font, entrySlots.slots().get(i), x + HORIZONTAL_SLOT_SPACING, baseSlotYPos + (VERTICAL_SLOT_SPACING * 2) + (SLOT_HEIGHT * i), textColour, false);
+                graphics.text(minecraft.font, entrySlots.slots().get(i), x + HORIZONTAL_SLOT_SPACING, baseSlotYPos + (SLOT_HEIGHT * i), textColour, false);
             }
         } else {
             graphics.fill(x, y, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT, entry.getRenderer().renderColour);
