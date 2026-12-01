@@ -133,7 +133,7 @@ public class EntryRenderer<T extends AbstractEntry>
         this.renderState = newRenderState;
     }
 
-    protected void onFocus()
+    public void onFocus()
     {
         // Set flag to start animation somehow
         if (animation != null)
@@ -150,7 +150,7 @@ public class EntryRenderer<T extends AbstractEntry>
         }
     }
 
-    protected void onUnfocus()
+    public void onUnfocus()
     {
         if (animation != null)
         {
@@ -193,6 +193,7 @@ public class EntryRenderer<T extends AbstractEntry>
 
         renderColour = ColorHelper.OBJECTIVE_MARKER_COLOUR;
         backgroundColour = ColorHelper.getBackgroundColour(renderColour);
+        onFocus();
     }
 
     public boolean shouldTakePriority()
@@ -309,7 +310,7 @@ public class EntryRenderer<T extends AbstractEntry>
         int finalWidth = markerWidth + (LEFT_RIGHT_MARGINS * 2);
         int finalHeight = mc.font.lineHeight + TOP_BOTTOM_MARGINS;
 
-        guiGraphicsExtractor.fill(initialX, initialY, x + markerWidth + LEFT_RIGHT_MARGINS, y + mc.font.lineHeight, backgroundColour);
+        guiGraphicsExtractor.fill(initialX, initialY, x + markerWidth + LEFT_RIGHT_MARGINS, y + mc.font.lineHeight, owner.highlightBgColour);
 
         if (!this.owner.getSettings().isPersistent())
         {

@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.List;
+
 /*
 Same as PinEntry but timed.
  */
@@ -64,6 +66,14 @@ public class TimedPin extends PinEntry
         }
 
         return sb.toString();
+    }
+
+    @Override
+    public List<String> getInfoSlots()
+    {
+        List<String> initalSlots = super.getInfoSlots();
+        initalSlots.add("Time left:%s".formatted(getExtraInformation()));
+        return initalSlots;
     }
 
     @Override

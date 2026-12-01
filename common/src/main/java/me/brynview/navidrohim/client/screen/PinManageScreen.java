@@ -284,6 +284,7 @@ public class PinManageScreen extends Screen
     {
         pin.setMarker(getMarker());
         pin.setHighlightColor(getHighlightColor());
+        pin.getRenderer().onFocus();
     }
 
     private void saveState()

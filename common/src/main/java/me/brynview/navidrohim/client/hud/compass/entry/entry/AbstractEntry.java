@@ -5,8 +5,12 @@ import me.brynview.navidrohim.client.hud.compass.entry.TickableAndExpirable;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.util.ColorHelper;
+import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.NotImplementedException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /*
  * DefaultEntry should be extended but is not abstract as it does have functionality by itself.
@@ -14,6 +18,9 @@ import org.apache.commons.lang3.NotImplementedException;
  */
 public abstract class AbstractEntry implements TickableAndExpirable
 {
+
+    public record PinSlots(List<String> slots, int widestSlot, int size) {}
+
     protected String marker; // What text will be rendered on the compass.
     protected Vec3 position; // Position of the entry in-game.
     protected final String level; // What dimension the entry was made in.
@@ -60,7 +67,7 @@ public abstract class AbstractEntry implements TickableAndExpirable
 
     public String getReadablePosition()
     {
-        return "%s %s %s".formatted((int) position.x, (int) position.y, (int) position.z);
+        return "%s, %s, %s".formatted((int) position.x, (int) position.y, (int) position.z);
     }
 
     public String getLevel()
@@ -100,6 +107,36 @@ public abstract class AbstractEntry implements TickableAndExpirable
         this.defaultColour = ColorHelper.shiftColourToOpacity(highlightColor, 170);
     }
 
+    protected List<String> getInfoSlots()
+    {
+        List<String> slots = new ArrayList<>();
+        if (!canBeEdited())
+        {
+            slots.add("This pin cannot be edited.");
+        }
+        slots.add("XYZ: %s".formatted(getReadablePosition()));
+        slots.add("Distance: %s blocks away".formatted(MathHelper.getDistance(getPosition(), compass.context.playerPosition)));
+
+        return slots;
+    }
+
+    public final PinSlots getPinSlots()
+    {
+        List<String> slots = getInfoSlots();
+        int widestSlot = 0;
+
+        for (String slot : slots)
+        {
+            int slotWidth = compass.mc.font.width(slot);
+            if (slotWidth > widestSlot)
+            {
+                widestSlot = slotWidth;
+            }
+        }
+
+        return new PinSlots(slots, widestSlot, slots.size());
+    }
+
     public boolean isSingleton()
     {
         return false;
@@ -113,11 +150,6 @@ public abstract class AbstractEntry implements TickableAndExpirable
     public EntrySettings getSettings()
     {
         return settings;
-    }
-
-    public void setSettings(EntrySettings settings)
-    {
-        this.settings = settings;
     }
 
     @Override
@@ -134,6 +166,11 @@ public abstract class AbstractEntry implements TickableAndExpirable
     public String debugString()
     {
         return "DEBUG: isTracked=%s, id=%s, isSingleton=%s, isPersistent=%s".formatted(isTracked(), getId(), isSingleton(), getSettings().isPersistent());
+    }
+
+    public boolean canBeEdited()
+    {
+        return true;
     }
 
     public boolean isTracked()

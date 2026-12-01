@@ -717,6 +717,9 @@ public class Compass
         if (trackedPin != null)
         {
             trackedPin.untrack();
+            context.player.sendOverlayMessage(Component.translatable("br.dialogue.untracking_marker", trackedPin.getMarker()));
+            this.trackedPin = null;
+            return;
         }
 
         this.trackedPin = pin;

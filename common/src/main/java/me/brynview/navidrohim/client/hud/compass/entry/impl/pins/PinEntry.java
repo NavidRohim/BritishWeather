@@ -51,11 +51,6 @@ public class PinEntry extends AbstractEntry
         return CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
     }
 
-    public boolean canBeEdited()
-    {
-        return true;
-    }
-
     @Override
     public boolean isTracked()
     {
@@ -74,6 +69,7 @@ public class PinEntry extends AbstractEntry
     public void untrack()
     {
         this.trackedJourney.reset();
+        this.renderer.onUnfocus();
     }
 
     public void drawJourneyInfo(GuiGraphicsExtractor guiGraphicsExtractor, Compass.CompassRenderContext context, boolean viewingCompass)

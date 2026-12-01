@@ -10,7 +10,6 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRende
 import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
-import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -78,15 +77,16 @@ public class PinSearchScreen extends Screen
     private static final Component PIN_SEARCH_BOX_HELP = Component.translatable("br.search_screen.pin_search.hint");
     private static final double FAT_TEXT_SCALE = 1.8D;
     private static final double SCALED_LINE_HEIGHT = Constants.LINE_HEIGHT * FAT_TEXT_SCALE;
-    private static final int INFO_BOX_WIDTH = 130;
     private static final int INFO_BOX_MINIMISED_WIDTH_HEIGHT = 3;
 
-    private static final int SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
-    private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + (SLOT_SPACING * 2);
+    private static final int HORIZONTAL_SLOT_SPACING = 4; // for each side. 8 total.
+    private static final int VERTICAL_SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
+    private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + (VERTICAL_SLOT_SPACING * 2);
 
     private static final List<KeyHandler.KeybindWrapper> EXCLUDED_BINDINGS = List.of(KeyHandler.CREATE, KeyHandler.EDIT);
 
     private StyledEditBox searchBox;
+    private @Nullable SpriteIconButton editButton;
     private @Nullable AbstractEntry selectedEntryOld;
     public @Nullable AbstractEntry selectedEntry;
     private final Compass compass;
@@ -151,25 +151,25 @@ public class PinSearchScreen extends Screen
         SpriteIconButton deleteButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> deleteWrapper(), true)
                 .bounds(0, 0, 20, 20)
                 .sprite(Identifier.withDefaultNamespace("friends/cancel"), 15, 15)
-                .tooltip(Component.literal("Delete selected pin"))
+                .tooltip(Component.translatable("br.search_screen.delete_button.tooltip"))
                 .build();
 
         SpriteIconButton trackButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.track(selectedEntry), true)
                 .bounds(0, 0, 20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/search"), 15, 15)
-                .tooltip(Component.literal("Track selected pin"))
+                .tooltip(Component.translatable("br.search_screen.track_button.tooltip"))
                 .build();
 
         SpriteIconButton teleportButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.teleport(selectedEntry), true)
                 .bounds(0, 0, 20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/link"), 15, 15)
-                .tooltip(Component.literal("Teleport to selected pin"))
+                .tooltip(Component.translatable("br.search_screen.teleport_button.tooltip"))
                 .build();
 
-        SpriteIconButton editButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> compass.editPin(selectedEntry, () -> GeneralUtils.setScreenAndShowNoFlicker(new PinSearchScreen(levelKey, localPlayer, typed, entryIndex))), true)
+        editButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> compass.editPin(selectedEntry, () -> GeneralUtils.setScreenAndShowNoFlicker(new PinSearchScreen(levelKey, localPlayer, typed, entryIndex))), true)
                 .bounds(0, 0, 20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/draft_report"), 15, 15)
-                .tooltip(Component.literal("Edit selected pin"))
+                .tooltip(Component.translatable("br.search_screen.edit_button.tooltip"))
                 .build(); // TODO: when done editing, return to search screen.
 
         master.addChild(searchBox);
@@ -275,6 +275,11 @@ public class PinSearchScreen extends Screen
         entryIndex = Math.clamp(entryIndex + incBy, 0, Math.max(hints.size() - 1, 0));
         selectedEntryOld = selectedEntry;
         selectedEntry = hints.get(entryIndex).getValue();
+
+        if (editButton != null)
+        {
+            editButton.active = selectedEntry.canBeEdited();
+        }
 
         return true;
     }
@@ -440,34 +445,43 @@ public class PinSearchScreen extends Screen
 
         int x = (int) ((ndc.x + 1.0) * 0.5 * width);
         int y = (int) ((1.0 - ndc.y) * 0.5 * height);
-        int finalInfoBoxHeight = (SLOT_HEIGHT * 2) + SLOT_SPACING;
-
-        if ( (x < widestMarker || y < 0 || x + INFO_BOX_WIDTH > width || y + finalInfoBoxHeight > height) && entry == selectedEntry)
-        {
-            lookAt(selectedEntry);
-        }
-
-        int lerpInfoBoxHeight = (int) Mth.lerp(animationProgress, INFO_BOX_MINIMISED_WIDTH_HEIGHT, (SLOT_HEIGHT * 2) + SLOT_SPACING);
-        int lerpInfoBoxWidth = (int) Mth.lerp(animationProgress, INFO_BOX_MINIMISED_WIDTH_HEIGHT, INFO_BOX_WIDTH);
-
-        graphics.fill(x, y, x + lerpInfoBoxWidth, y + lerpInfoBoxHeight, entry.getRenderer().backgroundColour);
-        graphics.outline(x, y, lerpInfoBoxWidth, lerpInfoBoxHeight, entry.highlightColor);
-
-        int markerWidth = minecraft.font.width(entry.getMarker());
 
         if (entry == selectedEntry)
         {
+            // Something wrong with the math here.
+            AbstractEntry.PinSlots entrySlots = selectedEntry.getPinSlots();
+            int finalInfoBoxHeight = (SLOT_HEIGHT * entrySlots.size()) + (VERTICAL_SLOT_SPACING * entrySlots.size());
+            int finalInfoBoxWidth = entrySlots.widestSlot() + (HORIZONTAL_SLOT_SPACING * 2); // 8 is spacing on both sides. 4 on left, 4 on right.
+
+            if ( (x < widestMarker || y < 0 || x + finalInfoBoxWidth > width || y + finalInfoBoxHeight > height) && entry == selectedEntry)
+            {
+                lookAt(selectedEntry);
+            }
+
+            int lerpInfoBoxHeight = (int) Mth.lerp(animationProgress, INFO_BOX_MINIMISED_WIDTH_HEIGHT, finalInfoBoxHeight);
+            int lerpInfoBoxWidth = (int) Mth.lerp(animationProgress, INFO_BOX_MINIMISED_WIDTH_HEIGHT, finalInfoBoxWidth);
+
+            // draw info box background
+            graphics.fill(x, y, x + lerpInfoBoxWidth, y + lerpInfoBoxHeight, entry.getRenderer().backgroundColour);
+            graphics.outline(x, y, lerpInfoBoxWidth, lerpInfoBoxHeight, entry.highlightColor);
+
+            int markerWidth = minecraft.font.width(entry.getMarker());
             int markerY = y - (minecraft.font.lineHeight + EntryRenderer.LEFT_RIGHT_MARGINS);
             int textColour = ARGB.srgbLerp(animationProgress, ColorHelper.INVISIBLE, entry.highlightColor);
-            // 4 and 6 is padding.
 
+            // draw dummy marker.
             graphics.fill(x, markerY, x + markerWidth + EntryRenderer.HORIZONTAL_BACKGROUND_MARGINS, markerY + minecraft.font.lineHeight + EntryRenderer.VERTICAL_BACKGROUND_MARGINS, entry.getRenderer().backgroundColour);
             graphics.outline(x, markerY, markerWidth + EntryRenderer.HORIZONTAL_BACKGROUND_MARGINS, minecraft.font.lineHeight + EntryRenderer.VERTICAL_BACKGROUND_MARGINS, textColour);
             graphics.text(minecraft.font, entry.getMarker(), x + EntryRenderer.LEFT_RIGHT_MARGINS, y - minecraft.font.lineHeight, textColour, false);
 
-            int baseSlotYPos = y + (SLOT_SPACING * 2);
-            graphics.text(minecraft.font, "XYZ: %s".formatted(selectedEntry.getReadablePosition()), x + 4, baseSlotYPos, textColour, false);
-            graphics.text(minecraft.font, "Distance: %s blocks".formatted(MathHelper.getDistance(selectedEntry.getPosition(), localPlayer.position())), x + 4, baseSlotYPos + SLOT_HEIGHT, textColour, false);
+            // draw actual info slot text
+            int baseSlotYPos = y + entrySlots.size() % 2;
+            for (int i = 0; i < entrySlots.size(); i++)
+            {
+                graphics.text(minecraft.font, entrySlots.slots().get(i), x + HORIZONTAL_SLOT_SPACING, baseSlotYPos + (VERTICAL_SLOT_SPACING * 2) + (SLOT_HEIGHT * i), textColour, false);
+            }
+        } else {
+            graphics.fill(x, y, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT, entry.getRenderer().renderColour);
         }
     }
 
