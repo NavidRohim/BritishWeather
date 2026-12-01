@@ -46,7 +46,22 @@ public class AbstractIntegerEditBox extends EditBox
         return Integer.parseInt(this.getValue());
     }
 
+    public long getLongValue()
+    {
+        String value = getValue();
+        if (value.isEmpty())
+        {
+            return 0;
+        }
+        return Long.parseLong(this.getValue());
+    }
+
     public void setIntValue(int value)
+    {
+        this.setValue(String.valueOf(value));
+    }
+
+    public void setLongValue(long value)
     {
         this.setValue(String.valueOf(value));
     }

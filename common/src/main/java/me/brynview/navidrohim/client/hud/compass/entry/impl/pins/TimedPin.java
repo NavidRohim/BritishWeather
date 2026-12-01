@@ -65,6 +65,11 @@ public class TimedPin extends PinEntry
             sb.append(minutes).append("m ");
         }
 
+        if (sb.length() == 1)
+        {
+            sb.append(totalSeconds).append("s");
+        }
+
         return sb.toString();
     }
 

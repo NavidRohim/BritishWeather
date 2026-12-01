@@ -55,7 +55,8 @@ public class FabricMainClient implements ClientModInitializer
         {
             Minecraft mc = Minecraft.getInstance();
             int scaledWidth = mc.getWindow().getGuiScaledWidth();
-            Compass.getInstance().render(gpu, scaledWidth, BritishWeather.getConfig().getCompassY(), false);
+            int scaledHeight = mc.getWindow().getGuiScaledHeight();
+            Compass.getInstance().render(gpu, scaledWidth, scaledHeight, false);
         };
     }
     private void initKeybinds()

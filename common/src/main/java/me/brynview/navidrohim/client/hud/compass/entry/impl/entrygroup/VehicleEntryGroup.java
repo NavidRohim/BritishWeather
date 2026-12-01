@@ -117,7 +117,7 @@ public class VehicleEntryGroup extends AbstractEntryGroup<VehicleEntryGroup.Vehi
     public void startTick(@NotNull LocalPlayer player, Compass.CompassRenderContext context)
     {
         currentlyRiddenVehicle = player.getVehicle();
-        GeneralUtils.getEntitiesInView(player, VehicleEntity.class, context.partialTicks).forEach(entity ->
+        GeneralUtils.getEntitiesInView(player, VehicleEntity.class, context.partialTicks, 20).forEach(entity ->
         {
             @Nullable ItemStack vehicleItemStack = entity.getPickResult();
             if (vehicleItemStack == null)

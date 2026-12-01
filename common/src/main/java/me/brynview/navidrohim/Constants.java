@@ -53,8 +53,9 @@ public class Constants {
         public static final boolean shouldShowPinBackground = true;
         public static final boolean shouldShowKeyHelper = true;
 
+        public static final int entityDetectionDistance = 25;
         public static final int compassSize = 35;
-        public static final int compassY = 56;
+        public static final int compassY = 96;
 
     }
 

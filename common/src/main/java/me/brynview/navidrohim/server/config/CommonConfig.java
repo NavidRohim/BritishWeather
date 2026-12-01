@@ -35,6 +35,8 @@ public interface CommonConfig
 
     boolean shouldShowKeyHelper();
 
+    int entityDetectionDistance();
+
     int getCompassSize();
 
     int getCompassY();

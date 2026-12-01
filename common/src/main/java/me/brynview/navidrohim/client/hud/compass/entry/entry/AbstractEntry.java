@@ -67,7 +67,7 @@ public abstract class AbstractEntry implements TickableAndExpirable
 
     public String getReadablePosition()
     {
-        return "%s, %s, %s".formatted((int) position.x, (int) position.y, (int) position.z);
+        return "X: %s Y: %s Z: %s".formatted((int) position.x, (int) position.y, (int) position.z);
     }
 
     public String getLevel()
@@ -110,11 +110,12 @@ public abstract class AbstractEntry implements TickableAndExpirable
     protected List<String> getInfoSlots()
     {
         List<String> slots = new ArrayList<>();
+
         if (!canBeEdited())
         {
             slots.add("This pin cannot be edited.");
         }
-        slots.add("XYZ: %s".formatted(getReadablePosition()));
+        slots.add(getReadablePosition());
         slots.add("Distance: %s blocks away".formatted(MathHelper.getDistance(getPosition(), compass.context.playerPosition)));
 
         return slots;

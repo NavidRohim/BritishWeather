@@ -30,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -83,7 +84,7 @@ public class Compass
 
         public final boolean isTracking;
 
-        public CompassRenderContext(int width, int y, float partialTick, float yaw, final @NotNull LocalPlayer player, final Compass compass, float zoom, boolean isTracking)
+        public CompassRenderContext(int width, int height, float partialTick, float yaw, final @NotNull LocalPlayer player, final Compass compass, float zoom, boolean isTracking)
         {
             this.isTracking = isTracking;
             this.player = player;
@@ -101,7 +102,7 @@ public class Compass
             this.rightX = centerX + compassWidthHalf;
             this.rightContentX = rightX + 13;
 
-            this.y = y;
+            this.y = height - (int) (((float) BritishWeather.getConfig().getCompassY() / 100f) * (float) height); // All these float are dumb;
             this.contentY = y + Constants.LINE_HEIGHT_HALVED;
 
             this.yaw = yaw;
@@ -268,7 +269,7 @@ public class Compass
     private static final FormattedCharSequence EAST = GeneralUtils.getFormattedChar('E');
     private static final FormattedCharSequence WEST = GeneralUtils.getFormattedChar('W');
 
-    public void render(GuiGraphicsExtractor guiGraphics, int scaledWidth, int y, boolean isDummy)
+    public void render(GuiGraphicsExtractor guiGraphics, int scaledWidth, int scaledHeight, boolean isDummy)
     {
         final LocalPlayer player = mc.player;
         Screen currentScreen = mc.gui.screen();
@@ -285,7 +286,7 @@ public class Compass
         float yaw = smoothYaw(mc.gameRenderer.mainCamera().yaw());
         boolean compassView = !(KeyHandler.ENTRY_HUD_KEY.isDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
 
-        context = new CompassRenderContext(scaledWidth, y, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
+        context = new CompassRenderContext(scaledWidth, scaledHeight, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
 
         // Compass background
         drawBackground(guiGraphics);
@@ -433,7 +434,7 @@ public class Compass
                 int distanceFromEntity = MathHelper.getDistance(context.playerPosition, entityPosLerp);
 
                 // SCALE_MAX is the maximum value iconScale can be. Cannot be over 255 because 255 is white.
-                int iconScale = ColorHelper.getOpacity(GeneralUtils.DETECTION_DISTANCE, distanceFromEntity, true);
+                int iconScale = ColorHelper.getOpacity(BritishWeather.getConfig().entityDetectionDistance(), distanceFromEntity, true);
                 int livingEntity = ColorHelper.getColourForEntity(entity, player, iconScale); // Colour entity will be on the compass.
 
                 // Entity x offset on screen. ex will be MAX_VALUE if the entity is off-screen.
@@ -599,7 +600,12 @@ public class Compass
 
         if (zoomAlertTick % 20 == 0 && context != null)
         {
-            entitiesNearPlayer = GeneralUtils.getEntitiesInView(player, LivingEntity.class, context.partialTicks);
+            if (BritishWeather.getConfig().shouldShowEntitiesOnCompass())
+            {
+                entitiesNearPlayer = GeneralUtils.getEntitiesInView(player, LivingEntity.class, context.partialTicks, BritishWeather.getConfig().entityDetectionDistance());
+            } else {
+                entitiesNearPlayer.clear();
+            }
         }
 
         EntryManager.tick(player);

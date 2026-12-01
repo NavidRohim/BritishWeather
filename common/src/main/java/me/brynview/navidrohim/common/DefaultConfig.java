@@ -99,6 +99,12 @@ public class DefaultConfig implements CommonConfig
     }
 
     @Override
+    public int entityDetectionDistance()
+    {
+        return Constants.DefaultConfigValues.entityDetectionDistance;
+    }
+
+    @Override
     public int getCompassSize()
     {
         return Constants.DefaultConfigValues.compassSize;

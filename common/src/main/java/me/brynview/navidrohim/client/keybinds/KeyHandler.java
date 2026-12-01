@@ -104,18 +104,13 @@ public class KeyHandler
         return guiGraphics.guiHeight() - (HOTBAR_WIDTH_HEIGHT_WITH_SPACING + (SPACING + 9 * forI)); // 25 is hotbar height (22px) plus 3px for spacing. 9 is lineHeight
     }
 
-    public static void extractKeyHelper(GuiGraphicsExtractor guiGraphics, Font font, int x)
-    {
-        extractKeyHelper(guiGraphics, font, x, List.of());
-    }
-
-    public static void extractKeyHelper(GuiGraphicsExtractor guiGraphicsExtractor, Font font, int x, List<KeybindWrapper> excludeBindings)
+    public static void extractKeyHelper(GuiGraphicsExtractor guiGraphicsExtractor, Font font, int x)
     {
         int i = 0;
 
         for (KeybindWrapper keybindWrapper : KEYBIND_WRAPPERS)
         {
-            if (keybindWrapper.showInTable && !excludeBindings.contains(keybindWrapper))
+            if (keybindWrapper.showInTable)
             {
                 i++;
                 int y = getYPosition(guiGraphicsExtractor, i);

@@ -92,6 +92,12 @@ public class FabricConfig implements CommonConfig
     }
 
     @Override
+    public int entityDetectionDistance()
+    {
+        return FabricConfigSerializer.entityDetectionDistance;
+    }
+
+    @Override
     public int getCompassSize()
     {
         return FabricConfigSerializer.compassSize;

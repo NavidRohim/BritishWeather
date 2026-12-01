@@ -43,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -94,8 +95,6 @@ public class PinManageScreen extends Screen
     private int green = 255;
     private int blue = 255;
 
-    private long calendarTimeSeconds = 0L;
-
     private String marker = "Pin label..";
 
     GpuBuffer pixelBuffer;
@@ -114,7 +113,7 @@ public class PinManageScreen extends Screen
     boolean isEditing;
 
     IntegerEditBox integerEditBox;
-    TimeKeeper.TimeMethods timeMethod = TimeKeeper.TimeMethods.GAMETIME;
+    TimeKeeper.TimeMethods timeMethod = TimeKeeper.TimeMethods.REALTIME;
     TimeUnit selectedTimeUnit = TimeUnit.SECONDS;
 
     public PinManageScreen(@NotNull LocalPlayer player, @Nullable PinEntry editablePin, @Nullable Runnable after)
@@ -160,7 +159,6 @@ public class PinManageScreen extends Screen
 
             marker = pin.getMarker();
         }
-
         LinearLayout masterLayout = LinearLayout.horizontal().spacing(7);
         LinearLayout colourLayout = LinearLayout.vertical().spacing(5);
         GridLayout personalisationLayout = new GridLayout();
@@ -198,7 +196,7 @@ public class PinManageScreen extends Screen
                 .withValues(TimeUnit.values())
                 .create(Component.literal("Unit"), (_, newTimeUnit) -> this.selectedTimeUnit = newTimeUnit);
 
-        CycleButton<TimeKeeper.TimeMethods> timeMethodCycleButton = CycleButton.builder(tu -> Component.literal(tu.getDisplayName()), timeMethod)
+        CycleButton<TimeKeeper.TimeMethods> methodsCycleButton = CycleButton.builder(tu -> Component.literal(tu.getDisplayName()), timeMethod)
                 .withValues(TimeKeeper.TimeMethods.values())
                 .withTooltip(TimeKeeper.TimeMethods::getDescription)
                 .create(Component.literal("Count in"), (_, newTimeMethod) ->
@@ -235,9 +233,9 @@ public class PinManageScreen extends Screen
         if (!isEditing)
         {
             colourLayout.addChild(selectFromCalenderButton);
-            central.addChild(this.integerEditBox);
+            central.addChild(integerEditBox);
             central.addChild(timeUnitCycleButton);
-            central.addChild(timeMethodCycleButton);
+            central.addChild(methodsCycleButton);
         }
         central.addChild(enterButton);
 
@@ -254,20 +252,15 @@ public class PinManageScreen extends Screen
 
     private void calenderCallback(ZonedDateTime zonedDateTime, Instant instant, Long aLong, Component component)
     {
-        long timeSecs = zonedDateTime.toEpochSecond() - ZonedDateTime.now().toEpochSecond();
-        if (timeSecs <= 0)
-        {
-            Constants.LOG.error("Date in the past was picked! Skipping.");
-        } else {
-            calendarTimeSeconds = timeSecs;
-            selectedTimeUnit = TimeUnit.SECONDS;
-        }
+        long timeSecs = Math.max(1L, zonedDateTime.toEpochSecond() - ZonedDateTime.now().toEpochSecond());
+        integerEditBox.setLongValue(timeSecs);
+        selectedTimeUnit = TimeUnit.SECONDS;
     }
 
     private void create()
     {
 
-        long expiryTime = timeMethod == TimeKeeper.TimeMethods.REALTIME ? Math.max(this.integerEditBox.getIntValue(), calendarTimeSeconds) : this.integerEditBox.getIntValue();
+        long expiryTime = this.integerEditBox.getLongValue();
         Vec3 finalPos = easterEggPositions.getOrDefault(getMarker(), pinPosition);
 
         if (expiryTime == 0)
@@ -378,6 +371,7 @@ public class PinManageScreen extends Screen
     private void colourPicked(int r, int g, int b)
     {
         this.rBox.setIntValue(r);
+
         this.gBox.setIntValue(g);
         this.bBox.setIntValue(b);
         frameCounter = 0;
@@ -447,8 +441,9 @@ public class PinManageScreen extends Screen
         Minecraft mc = Minecraft.getInstance();
         Compass compass = Compass.getInstance();
         int scaledWidth = mc.getWindow().getGuiScaledWidth();
+        int scaledHeight = mc.getWindow().getGuiScaledHeight();
 
-        compass.render(guiGraphicsExtractor, scaledWidth, BritishWeather.getConfig().getCompassY(), true);
+        compass.render(guiGraphicsExtractor, scaledWidth, scaledHeight, true);
 
         if (settings.shouldOnlyShowInSearchScreen())
         {

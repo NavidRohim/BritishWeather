@@ -58,6 +58,8 @@ public class FabricConfigSerializer
     public static boolean shouldShowKeyHelper = Constants.DefaultConfigValues.shouldShowKeyHelper;
 
     @SerialEntry
+    public static int entityDetectionDistance = Constants.DefaultConfigValues.entityDetectionDistance;
+    @SerialEntry
     public static int compassSize = Constants.DefaultConfigValues.compassSize;
     @SerialEntry
     public static int compassY = Constants.DefaultConfigValues.compassY;

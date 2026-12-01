@@ -28,11 +28,11 @@ public class GeneralUtils
         return player.level().dimension().identifier().toString();
     }
 
-    public static <T extends Entity> List<T> getEntitiesInView(@NotNull LocalPlayer player, @NotNull Class<T> entityClass, float partialTicks)
+    public static <T extends Entity> List<T> getEntitiesInView(@NotNull LocalPlayer player, @NotNull Class<T> entityClass, float partialTicks, int detectionDistance)
     {
         Vec3 look = player.getViewVector(partialTicks);
         AABB normalBB = player.getBoundingBox();
-        AABB inFrontOfPlayer = normalBB.expandTowards(look.x, 0, look.z).inflate(DETECTION_DISTANCE);
+        AABB inFrontOfPlayer = normalBB.expandTowards(look.x, 0, look.z).inflate(detectionDistance);
 
         // For every LivingEntity (includes all living things but not items or arrows) except current player. Does include armour stands
         return player.level().getEntitiesOfClass(entityClass, inFrontOfPlayer, (en) -> en != player && en != player.getVehicle());

@@ -257,8 +257,8 @@ public class DatePicker extends Screen
         {
             ZonedDateTime inputtedDate = LocalDate.of(selectedYear, selectedMonth, selectedDay).atTime(selectedHour, selectedMinute, selectedSecond).atZone(ZoneId.systemDefault());
             Instant future = inputtedDate.toInstant();
-            callback.accept(inputtedDate, now, Duration.between(now, future).toMillis(), title);
             this.onClose();
+            callback.accept(inputtedDate, now, Duration.between(now, future).toMillis(), title);
         } else {
             this.onClose();
         }

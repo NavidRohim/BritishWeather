@@ -83,8 +83,6 @@ public class PinSearchScreen extends Screen
     private static final int VERTICAL_SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
     private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + VERTICAL_SLOT_SPACING;
 
-    private static final List<KeyHandler.KeybindWrapper> EXCLUDED_BINDINGS = List.of(KeyHandler.CREATE, KeyHandler.EDIT);
-
     private StyledEditBox searchBox;
     private @Nullable SpriteIconButton editButton;
     private @Nullable AbstractEntry selectedEntryOld;
@@ -238,26 +236,6 @@ public class PinSearchScreen extends Screen
     @Override
     public boolean keyPressed(@NonNull KeyEvent event)
     {
-        if (event.hasAltDown()) // TODO: Change this so it matches KeyHandler.ENTRY_HUD_KEY instead of being hard-coded to Alt. Check event.modifiers() later.
-        {
-            if (KeyHandler.EDIT.keybind.matches(event))
-            {
-                compass.editPin(selectedEntry);
-            } else if (KeyHandler.DELETE.keybind.matches(event))
-            {
-                compass.delete(selectedEntry);
-                this.onClose();
-            } else if (KeyHandler.DEBUG.keybind.matches(event))
-            {
-                compass.teleport(selectedEntry);
-                this.onClose();
-            } else if (KeyHandler.TRACK.keybind.matches(event))
-            {
-                compass.track(selectedEntry);
-                this.onClose();
-            }
-        }
-
         if (event.key() == InputConstants.KEY_DOWN)
         {
             return scrollEntry(1);
@@ -390,6 +368,12 @@ public class PinSearchScreen extends Screen
                 Map.Entry<String, AbstractEntry> hint = hints.get(i);
                 AbstractEntry entry = hint.getValue();
 
+                if (entry.hasExpired())
+                {
+                    refresh();
+                    return;
+                }
+
                 // How far from selected slot `i` is
                 float offset = i - animatedIndex;
                 // 1 when selected (highlighted entry) 0 is normal size. Any number in between is the animation
@@ -492,7 +476,6 @@ public class PinSearchScreen extends Screen
     @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics)
     {
-        KeyHandler.extractKeyHelper(graphics, minecraft.font, width - 215, EXCLUDED_BINDINGS);
     }
 
     /**
