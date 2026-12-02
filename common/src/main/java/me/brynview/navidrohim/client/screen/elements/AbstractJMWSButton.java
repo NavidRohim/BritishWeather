@@ -4,7 +4,7 @@ import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -38,7 +38,7 @@ public abstract class AbstractJMWSButton extends Button
 
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks) {
 
         renderBackground(guiGraphicsExtractor);
         renderBorder(guiGraphicsExtractor);
@@ -63,6 +63,6 @@ public abstract class AbstractJMWSButton extends Button
     }
 
     public void renderBackground(@NonNull GuiGraphicsExtractor graphics) {
-        graphics.blitSprite(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, BUTTON_BG, this.getX(), this.getY(), width, height);
+        graphics.blitSprite(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, BUTTON_BG, this.getX(), this.getY(), width, height);
     }
 }

@@ -5,7 +5,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public class BlitRenderer extends EntryRenderer<AbstractEntry>
@@ -43,9 +43,9 @@ public class BlitRenderer extends EntryRenderer<AbstractEntry>
 
         if (isSprite)
         {
-            guiGraphicsExtractor.blitSprite(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, blitTexture, renderX, renderY, blitWidth, blitHeight);
+            guiGraphicsExtractor.blitSprite(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, blitTexture, renderX, renderY, blitWidth, blitHeight);
         } else {
-            guiGraphicsExtractor.blit(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, blitTexture, renderX, renderY, 0, 0, blitWidth, blitHeight, blitWidth, blitHeight, renderColour);
+            guiGraphicsExtractor.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, blitTexture, renderX, renderY, 0, 0, blitWidth, blitHeight, blitWidth, blitHeight, renderColour);
         }
     }
 }

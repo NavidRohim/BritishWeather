@@ -20,9 +20,9 @@ public class NoConfigScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
-        super.extractRenderState(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         graphics.centeredText(font, errorComponent, width / 2, height / 2, 0xFFFFFFFF);
     }
 

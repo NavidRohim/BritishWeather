@@ -23,6 +23,9 @@
         ],
         "journeymap": [
             "me.brynview.navidrohim.client.integration.JourneyMapFabric"
+        ],
+        "controlify": [
+            "me.brynview.navidrohim.client.integration.ControlifyIntegration"
         ]
     },
     "mixins": [
@@ -32,8 +35,10 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
-        "minecraft": ">=26.4-alpha.3",
+        "minecraft": "${minecraft_version}",
         "java": ">=${java_version}"
+    },
+    "suggests": {
+        "controlify": ">=3.5.3 <4.0.0-"
     }
 }
-  

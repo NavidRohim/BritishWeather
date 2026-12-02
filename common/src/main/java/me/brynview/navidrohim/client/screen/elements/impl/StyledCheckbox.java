@@ -61,9 +61,9 @@ public class StyledCheckbox extends AbstractJMWSButton
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor)
+    protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks)
     {
-        super.extractContents(guiGraphicsExtractor);
+        super.extractContents(guiGraphicsExtractor, mouseX, mouseY, partialTicks);
         if (isChecked)
         {
             guiGraphicsExtractor.centeredText(Minecraft.getInstance().font, CHECKMARK, this.getX() + (width / 2), this.getY() + (height / 2) - 3, 0xFFFFFFFF);

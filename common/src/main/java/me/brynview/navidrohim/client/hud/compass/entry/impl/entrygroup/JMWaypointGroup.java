@@ -10,7 +10,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRende
 import me.brynview.navidrohim.platform.Services;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -35,7 +35,7 @@ public class JMWaypointGroup extends AbstractEntryGroup<JMWaypointGroup.Waypoint
             public void drawDecoration(GuiGraphicsExtractor guiGraphicsExtractor, Compass.CompassRenderContext compassRenderContext)
             {
                 guiGraphicsExtractor.blit(
-                        GuiPipeline.OPAQUE_TEXTURED_BACKGROUND,
+                        RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND,
                         waypoint.getIconIdentifier(),
                         MathHelper.centerWidthAroundX(12, screenX), compassRenderContext.getYRowOnCompass(screenYRow) - 2,
                         0, 0,

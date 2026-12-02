@@ -1,6 +1,7 @@
 package me.brynview.navidrohim.client.keybinds;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import me.brynview.navidrohim.BritishWeather;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
@@ -12,10 +13,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.include.com.google.common.collect.ImmutableCollection;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 public class KeyHandler
 {
@@ -23,6 +24,30 @@ public class KeyHandler
     private static final String KEY_BASE = "br.keybind.";
     private static final int SPACING = 4;
     public static final int HOTBAR_WIDTH_HEIGHT_WITH_SPACING = 13;
+    private static Function<KeyMapping, @Nullable ControllerBinding> controllerBindings = key -> null;
+
+    public interface ControllerBinding
+    {
+        boolean isDown();
+
+        Component glyph();
+    }
+
+    public static void setControllerBindings(Function<KeyMapping, @Nullable ControllerBinding> bindings)
+    {
+        controllerBindings = bindings;
+    }
+
+    public static boolean isPinViewDown()
+    {
+        return isDown(ENTRY_HUD_KEY);
+    }
+
+    private static boolean isDown(KeyMapping key)
+    {
+        ControllerBinding binding = controllerBindings.apply(key);
+        return key.isDown() || (binding != null && binding.isDown());
+    }
 
     private static String getBindingKey(String bindingBaseName)
     {
@@ -33,6 +58,7 @@ public class KeyHandler
     {
         public final KeyMapping keybind;
         public final Component description;
+        public final String name;
 
         private final BiConsumer<Compass, AbstractEntry> action;
         private final boolean showInTable;
@@ -41,6 +67,7 @@ public class KeyHandler
         public KeybindWrapper(String name, int key, BiConsumer<Compass, AbstractEntry> action, boolean showInTable)
         {
             String bindingKey = getBindingKey(name);
+            this.name = name;
             this.keybind = new KeyMapping(bindingKey, key, CATEGORY);
             this.description = Component.translatable(bindingKey);
             this.action = action;
@@ -49,6 +76,13 @@ public class KeyHandler
 
         public Component getFormattedDescriptionString()
         {
+            ControllerBinding modifier = controllerBindings.apply(ENTRY_HUD_KEY);
+            ControllerBinding actionBinding = controllerBindings.apply(this.keybind);
+            if (modifier != null && actionBinding != null)
+            {
+                return modifier.glyph().copy().append(" + ").append(actionBinding.glyph())
+                        .append(" = ").append(this.description);
+            }
             return Component.literal("%s + \"%s\" = %s".formatted(ENTRY_HUD_KEY.getTranslatedKeyMessage().getString(), this.keybind.getTranslatedKeyMessage().getString(), this.description.getString())); // Is there a better way to do this instead of using literal and getting the translation strings?
         }
     }
@@ -75,27 +109,23 @@ public class KeyHandler
 
     public static final List<KeybindWrapper> KEYBIND_WRAPPERS = List.of(DELETE, CREATE, FIND, EDIT, TRACK, DEBUG, TELEPORT);
 
-    private static void doKeyCheck()
+    public static void tick()
     {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean pinView = isPinViewDown() && BritishWeather.getConfig().shouldRenderCompass();
         Compass compass = Compass.getInstance();
         for (KeybindWrapper keybindWrapper : KEYBIND_WRAPPERS)
         {
-            if (keybindWrapper.keybind.isDown() && !keybindWrapper.isHeld)
-            {
-                keybindWrapper.action.accept(compass, compass.highlightedEntry);
-                keybindWrapper.isHeld = true;
-            } else if (!keybindWrapper.keybind.isDown() && keybindWrapper.isHeld)
+            boolean down = isDown(keybindWrapper.keybind);
+            if (!down)
             {
                 keybindWrapper.isHeld = false;
             }
-        }
-    }
-
-    public static void tick()
-    {
-        if (ENTRY_HUD_KEY.isDown())
-        {
-            doKeyCheck();
+            else if (pinView && !keybindWrapper.isHeld && minecraft.gui.screen() == null)
+            {
+                keybindWrapper.isHeld = true;
+                keybindWrapper.action.accept(compass, compass.highlightedEntry);
+            }
         }
     }
 
