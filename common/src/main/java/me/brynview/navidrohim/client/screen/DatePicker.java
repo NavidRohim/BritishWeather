@@ -81,16 +81,16 @@ public class DatePicker extends Screen
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
         // render screen behind, and the blurring colour\
-        graphics.extractWithoutMouse(() -> this.parent.extractRenderState(graphics));
+        this.parent.extractRenderState(graphics, -1, -1, partialTicks);
 
         graphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680); // Src can be found at net.minecraft.client.gui.screens::Screen line 449
         graphics.fill(gridLayout.getX(), gridLayout.getY(), gridLayout.getX() + gridLayout.getWidth(), gridLayout.getY() + gridLayout.getHeight(), 0x80303030);
 
         // render the main layout
-        super.extractRenderState(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // render everything else (borders, text, background etc.)
         graphics.outline(gridLayout.getX(), gridLayout.getY(), gridLayout.getWidth(), gridLayout.getHeight(), 0x40FFFFFF);

@@ -14,7 +14,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRende
 import me.brynview.navidrohim.client.hud.compass.entry.impl.time.GameTime;
 import me.brynview.navidrohim.util.ColorHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
@@ -43,7 +43,7 @@ public class LastSleptBedPin extends TimedPin
         public void drawMarker(GuiGraphicsExtractor guiGraphicsExtractor, Compass.CompassRenderContext compassRenderContext, int x, float yRow)
         {
             int y = compassRenderContext.getYOnRowCentered(0, bedSquare);
-            guiGraphicsExtractor.blitSprite(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, bed, screenX - bedSquareHalf, y, bedSquare, bedSquare);
+            guiGraphicsExtractor.blitSprite(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, bed, screenX - bedSquareHalf, y, bedSquare, bedSquare);
         }
 
         @Override

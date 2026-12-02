@@ -269,7 +269,7 @@ public class Compass
     private static final FormattedCharSequence EAST = GeneralUtils.getFormattedChar('E');
     private static final FormattedCharSequence WEST = GeneralUtils.getFormattedChar('W');
 
-    public void render(GuiGraphicsExtractor guiGraphics, int scaledWidth, int scaledHeight, boolean isDummy)
+    public void render(GuiGraphicsExtractor guiGraphics, int scaledWidth, int scaledHeight, boolean isDummy, float partialTicks)
     {
         final LocalPlayer player = mc.player;
         Screen currentScreen = mc.gui.screen();
@@ -282,7 +282,6 @@ public class Compass
         highlightedEntry = null;
 
         // Calculate compass dimensions
-        float partialTicks = guiGraphics.partialTicks();
         float yaw = smoothYaw(mc.gameRenderer.mainCamera().yaw());
         boolean compassView = !(KeyHandler.isPinViewDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
 
@@ -416,7 +415,7 @@ public class Compass
             }
 
             // Angle from us to the entity
-            Vec3 entityPosLerp = entity.getPosition(guiGraphics.partialTicks());
+            Vec3 entityPosLerp = entity.getPosition(context.partialTicks);
             int xForEntity = context.getXFromPosition(entityPosLerp, true);
 
             if (xForEntity == Integer.MAX_VALUE)

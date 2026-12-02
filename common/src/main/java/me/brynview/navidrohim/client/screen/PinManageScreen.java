@@ -76,7 +76,7 @@ public class PinManageScreen extends Screen
     private static final Component pressAnyToExit = Component.translatable("br.pin_creation_screen.press_any_to_exit");
     private static final Component title = Component.literal("Pin manager");
 
-    private static final Tooltip colourDropperTooltip = Tooltip.create(Component.translatable("br.pin_creation_screen.colour_picker.tooltip"));
+    private static final Component colourDropperTooltip = Component.translatable("br.pin_creation_screen.colour_picker.tooltip");
     private static final Tooltip shouldShowDistSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_show_dist.selected.tooltip"));
     private static final Tooltip shouldDisappearWhenOOBTooltipSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_disappear_oob.selected.tooltip"));
     private static final Tooltip shouldDisappearWhenOOBTooltipUnselected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_disappear_oob.unselected.tooltip"));
@@ -86,7 +86,7 @@ public class PinManageScreen extends Screen
     private static final Tooltip unselectedPersistent = Tooltip.create(Component.translatable("br.pin_creation_screen.persistent_checkbox.unselected.tooltip"));
     private static final Tooltip onlyShowInSearchScreenSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.only_show_in_search_screen.selected.tooltip"));
     private static final Tooltip shouldSnapToAxisSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_snap_to_axis.selected.tooltip"));
-    private static final Tooltip calendarRealTime = Tooltip.create(Component.translatable("br.pin_creation_screen.calendar"));
+    private static final Component calendarRealTime = Component.translatable("br.pin_creation_screen.calendar");
 
     private int pickerColour = 255;
     private int red = 255;
@@ -171,7 +171,7 @@ public class PinManageScreen extends Screen
 
         SpriteIconButton colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/dropper"), 12, 12)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .tooltip(colourDropperTooltip)
                 .build();
 
@@ -184,7 +184,7 @@ public class PinManageScreen extends Screen
             this.saveState();
             minecraft.setScreenAndShow(new DatePicker(this, this::calenderCallback));
         }, true)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/calendar"), 12, 12)
                 .tooltip(calendarRealTime)
                 .build();
@@ -317,24 +317,24 @@ public class PinManageScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
         if (!isSelectingColour)
         {
-            super.extractRenderState(graphics);
+            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         } else
         {
-            renderColourDropper(graphics);
+            renderColourDropper(graphics, mouseX, mouseY);
         }
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics)
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
         if (!isSelectingColour)
         {
-            super.extractBackground(graphics);
-            renderDummy(graphics);
+            super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+            renderDummy(graphics, partialTicks);
         }
     }
 
@@ -386,13 +386,10 @@ public class PinManageScreen extends Screen
         return this.markerBox.getValue();
     }
 
-    private void renderColourDropper(GuiGraphicsExtractor guiGraphicsExtractor)
+    private void renderColourDropper(GuiGraphicsExtractor guiGraphicsExtractor, int mX, int mY)
     {
         frameCounter++;
         guiGraphicsExtractor.centeredText(font, pressAnyToExit, width / 2, 25, ColorHelper.WHITE);
-        int mX = guiGraphicsExtractor.mouseX();
-        int mY = guiGraphicsExtractor.mouseY();
-
         if (frameCounter % 10 == 0)
         {
             int width = mc.getWindow().getWidth();
@@ -401,16 +398,13 @@ public class PinManageScreen extends Screen
             int x = mX * width / mc.getWindow().getGuiScaledWidth();
             int y = height - 1 - mY * height / mc.getWindow().getGuiScaledHeight();
 
-            // Check `FrontendCommandEncoder` for actual param names
             encoder.copyTextureToBuffer(
                     mainRenderTarget.getColorTexture(),
                     pixelBuffer,
-                    0, 0, // offset, mip
+                    0, () -> readPixel(pixelBuffer), 0, // offset, completion callback, mip
                     x, y, // x, y of screen
                     1, 1 // width, height of area to capture relative to x, y
             );
-
-            readPixel(pixelBuffer);
         }
 
         int mXOutline = mX - PICKER_GLASS_OFFSET;
@@ -435,14 +429,14 @@ public class PinManageScreen extends Screen
         }
     }
 
-    private void renderDummy(GuiGraphicsExtractor guiGraphicsExtractor)
+    private void renderDummy(GuiGraphicsExtractor guiGraphicsExtractor, float partialTicks)
     {
         Minecraft mc = Minecraft.getInstance();
         Compass compass = Compass.getInstance();
         int scaledWidth = mc.getWindow().getGuiScaledWidth();
         int scaledHeight = mc.getWindow().getGuiScaledHeight();
 
-        compass.render(guiGraphicsExtractor, scaledWidth, scaledHeight, true);
+        compass.render(guiGraphicsExtractor, scaledWidth, scaledHeight, true, partialTicks);
 
         if (settings.shouldOnlyShowInSearchScreen())
         {

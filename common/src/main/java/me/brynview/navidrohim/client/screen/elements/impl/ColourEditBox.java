@@ -32,9 +32,9 @@ public class ColourEditBox extends AbstractIntegerEditBox
     }
 
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics)
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
-        super.extractWidgetRenderState(graphics);
+        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
         graphics.outline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), this.outlineColour);
     }
 }

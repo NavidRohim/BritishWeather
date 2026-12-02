@@ -51,12 +51,12 @@ public class FabricMainClient implements ClientModInitializer
 
     private HudElement compassHudLayer()
     {
-        return (gpu) ->
+        return (gpu, deltaTracker) ->
         {
             Minecraft mc = Minecraft.getInstance();
             int scaledWidth = mc.getWindow().getGuiScaledWidth();
             int scaledHeight = mc.getWindow().getGuiScaledHeight();
-            Compass.getInstance().render(gpu, scaledWidth, scaledHeight, false);
+            Compass.getInstance().render(gpu, scaledWidth, scaledHeight, false, deltaTracker.getGameTimeDeltaPartialTick(false));
         };
     }
     private void initKeybinds()

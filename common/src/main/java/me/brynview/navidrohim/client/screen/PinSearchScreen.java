@@ -51,11 +51,11 @@ public class PinSearchScreen extends Screen
         }
 
         @Override
-        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics)
+        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
         {
             graphics.fill(getX(), getY(), getX() + width, getY() + height, minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
             graphics.outline(getX(), getY(), width, height, renderColour);
-            super.extractWidgetRenderState(graphics);
+            super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
         }
 
         public void setRenderColour(int colour)
@@ -84,7 +84,7 @@ public class PinSearchScreen extends Screen
             new SortingMethodWrapper(Map.Entry.comparingByValue(), Component.literal("Distance"))
     );
 
-    private static final ScaledWidgetSprites SORT_BY_BUTTON_SPRITE = new ScaledWidgetSprites(Identifier.withDefaultNamespace("friends/sort_alphabetical"), 12, 12);
+    private static final Identifier SORT_BY_BUTTON_SPRITE = Identifier.withDefaultNamespace("friends/sort_alphabetical");
 
     private static final Component PIN_SEARCH_NARRATION = Component.translatable("br.search_screen.pin_search.narration");
     private static final Component PIN_SEARCH_BOX_HELP = Component.translatable("br.search_screen.pin_search.hint");
@@ -160,38 +160,38 @@ public class PinSearchScreen extends Screen
         searchBox.setValue(typed);
 
         SpriteIconButton deleteButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> deleteWrapper(), true)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .sprite(Identifier.withDefaultNamespace("friends/cancel"), 15, 15)
                 .tooltip(Component.translatable("br.search_screen.delete_button.tooltip"))
                 .build();
 
         SpriteIconButton trackButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.track(selectedEntry), true)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/search"), 15, 15)
                 .tooltip(Component.translatable("br.search_screen.track_button.tooltip"))
                 .build();
 
         SpriteIconButton teleportButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> compass.teleport(selectedEntry), true)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/link"), 15, 15)
                 .tooltip(Component.translatable("br.search_screen.teleport_button.tooltip"))
                 .build();
 
         editButton = SpriteIconButton.builder(CommonComponents.GUI_REMOVE, (_) -> compass.editPin(selectedEntry, () -> GeneralUtils.setScreenAndShowNoFlicker(new PinSearchScreen(levelKey, localPlayer, typed, entryIndex))), true)
-                .bounds(0, 0, 20, 20)
+                .size(20, 20)
                 .sprite(Identifier.withDefaultNamespace("icon/draft_report"), 15, 15)
                 .tooltip(Component.translatable("br.search_screen.edit_button.tooltip"))
                 .build(); // TODO: when done editing, return to search screen.
 
-        SpriteIconCycleButton<SortingMethodWrapper> sortBy = SpriteIconCycleButton.builder(CommonComponents.EMPTY, SortingMethodWrapper::name, sortingMethod)
-                .size(16, 16)
-                .sprite((_) -> SORT_BY_BUTTON_SPRITE)
-                .withTooltip(SortingMethodWrapper::getTooltip)
-                .withValues(SORTING_METHOD_WRAPPER_LIST)
-                .build(width - 20, 4, (_, newWrapper) -> {
-                    sortingMethod = newWrapper;
-                    refresh();
-                });
+        SpriteIconButton sortBy = SpriteIconButton.builder(sortingMethod.name(), button -> {
+            int next = (SORTING_METHOD_WRAPPER_LIST.indexOf(sortingMethod) + 1) % SORTING_METHOD_WRAPPER_LIST.size();
+            sortingMethod = SORTING_METHOD_WRAPPER_LIST.get(next);
+            button.setMessage(sortingMethod.name());
+            button.setTooltip(sortingMethod.getTooltip());
+            refresh();
+        }, true).size(16, 16).sprite(SORT_BY_BUTTON_SPRITE, 12, 12).build();
+        sortBy.setPosition(width - 20, 4);
+        sortBy.setTooltip(sortingMethod.getTooltip());
 
         master.addChild(searchBox);
         master.addChild(deleteButton);
@@ -373,7 +373,7 @@ public class PinSearchScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
         int xForHint = searchBox.getX();
         int baseHintY = searchBox.getY() + searchBox.getHeight();
@@ -422,7 +422,7 @@ public class PinSearchScreen extends Screen
 
                 if (pinAheadOfPlayer && entry != selectedEntry)
                 {
-                    drawPinInfo(graphics, selectedAnimationProgress, entry);
+                    drawPinInfo(graphics, selectedAnimationProgress, entry, partialTicks);
                 } else if (!pinAheadOfPlayer && entry == selectedEntry)
                 {
                     lookAt(selectedEntry);
@@ -434,12 +434,12 @@ public class PinSearchScreen extends Screen
                 }
             }
 
-            drawPinInfo(graphics, selectedEntryAnimationProgress, selectedEntry);
+            drawPinInfo(graphics, selectedEntryAnimationProgress, selectedEntry, partialTicks);
         } else {
             graphics.text(minecraft.font, Component.literal("Type pin name. Up / down arrow keys to scroll through results."), searchBox.getX(), baseHintY + 5, ColorHelper.FADED_WHITE);
             searchBox.setRenderColour(FADED_WHITE);
         }
-        super.extractRenderState(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
     }
 
     private void updateAnimationTimer()
@@ -449,9 +449,9 @@ public class PinSearchScreen extends Screen
         nowOld = now;
     }
 
-    private void drawPinInfo(@NotNull GuiGraphicsExtractor graphics, float animationProgress, AbstractEntry entry)
+    private void drawPinInfo(@NotNull GuiGraphicsExtractor graphics, float animationProgress, AbstractEntry entry, float partialTicks)
     {
-        Vec3 pinPos = entry.getPosition(graphics.partialTicks());
+        Vec3 pinPos = entry.getPosition(partialTicks);
         Vec3 ndc = minecraft.gameRenderer.projectPointToScreen(pinPos);
 
         int x = (int) ((ndc.x + 1.0) * 0.5 * width);
@@ -497,7 +497,7 @@ public class PinSearchScreen extends Screen
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics)
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)
     {
     }
 
