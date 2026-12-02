@@ -8,6 +8,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.TimeKeeper;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntryGroup;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.time.DimensionTime;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.time.GameTime;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.time.RealTime;
 import net.minecraft.client.Minecraft;
@@ -25,15 +26,17 @@ import java.nio.file.Path;
 import java.util.*;
 
 /*
-Manages persistent entries and the constructors that deserialises them.
+Manages persistent entries and the constructors that deserializes them.
  */
 public class EntryManager
 {
 
     public static final Map<String, MapCodec<? extends TimeKeeper>> TIMEKEEPER_CODECS = Map.of(
-            "gametime", GameTime.CODEC,
-            "realtime", RealTime.CODEC
+            GameTime.ID, GameTime.CODEC,
+            RealTime.ID, RealTime.CODEC,
+            DimensionTime.ID, DimensionTime.CODEC
     );
+
     public static final Map<String, Codec<? extends PinEntry>> PIN_CONSTRUCTORS = new HashMap<>();
 
     private static final String PATH = "data/%s/".formatted(Constants.MOD_ID);

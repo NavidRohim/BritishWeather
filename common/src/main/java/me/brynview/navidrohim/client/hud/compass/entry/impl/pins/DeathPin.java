@@ -50,7 +50,7 @@ public final class DeathPin extends TimedPin
      */
     public DeathPin(Vec3 position, String level)
     {
-        super(SKULL, level, position, ColorHelper.DEATH_RED, EntrySettings.builtin(), TrackedJourney.empty(), new GameTime(TimeUnit.MINUTES, 30)); // no
+        super(SKULL, level, position, ColorHelper.DEATH_RED, EntrySettings.builtin(), TrackedJourney.empty(), new GameTime(TimeUnit.MINUTES, 30, null)); // no
         this.deathpoint = BlockPos.containing(position);
         this.renderer = new CharEntryRenderer(this);
     }

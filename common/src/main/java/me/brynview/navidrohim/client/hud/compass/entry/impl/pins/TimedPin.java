@@ -70,15 +70,15 @@ public class TimedPin extends PinEntry
             sb.append(totalSeconds).append("s");
         }
 
-        return sb.toString();
+        return " |" + sb;
     }
 
     @Override
     public List<String> getInfoSlots()
     {
-        List<String> initalSlots = super.getInfoSlots();
-        initalSlots.add("Time left:%s".formatted(getExtraInformation()));
-        return initalSlots;
+        List<String> initialSlots = super.getInfoSlots();
+        initialSlots.add("Time left:%s".formatted(getExtraInformation()));
+        return initialSlots;
     }
 
     @Override
@@ -91,7 +91,7 @@ public class TimedPin extends PinEntry
     public void tick(@NotNull LocalPlayer player)
     {
         super.tick(player);
-        this.timeMethod.tick();
+        this.timeMethod.tick(player);
     }
 
     @Override

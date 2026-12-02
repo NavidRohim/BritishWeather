@@ -3,7 +3,11 @@ package me.brynview.navidrohim.client.hud.compass.entry.impl.time;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.entry.TimeKeeper;
+import net.minecraft.client.player.LocalPlayer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.TimeUnit;
 
@@ -17,6 +21,7 @@ public class GameTime extends TimeKeeper
                     Codec.LONG.fieldOf("endTick").forGetter(GameTime::getEndTick)
             ).apply(instance, GameTime::new)
     );
+    public static final String ID = "gametime";
 
     public int currentTick;
     public long endTick;
@@ -30,14 +35,14 @@ public class GameTime extends TimeKeeper
     /*
     Deserialisation constructor
      */
-    public GameTime(TimeUnit unit, long duration)
+    public GameTime(TimeUnit unit, long duration, @Nullable LocalPlayer ignored)
     {
         currentTick = 0;
         endTick = unit.toSeconds(duration) * 20;
     }
 
     @Override
-    public void tick()
+    public void tick(LocalPlayer ignored)
     {
         currentTick++;
     }
@@ -58,7 +63,7 @@ public class GameTime extends TimeKeeper
     @Override
     public String getKey()
     {
-        return "gametime";
+        return ID;
     }
 
     public int getCurrentTick()

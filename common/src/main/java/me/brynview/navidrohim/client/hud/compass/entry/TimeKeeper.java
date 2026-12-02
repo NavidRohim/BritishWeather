@@ -3,14 +3,16 @@ package me.brynview.navidrohim.client.hud.compass.entry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.time.DimensionTime;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.time.GameTime;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.time.RealTime;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.NotImplementedException;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.TimeUnit;
-import java.util.function.BiFunction;
 
 /*
 TimeMethod basically counts time for a TimedEntry and tells it when to expire.
@@ -38,7 +40,7 @@ public abstract class TimeKeeper
         return 0L;
     }
 
-    public void tick() {}
+    public void tick(LocalPlayer player) {}
 
     public boolean isExpired()
     {
@@ -54,15 +56,21 @@ public abstract class TimeKeeper
         throw new NotImplementedException();
     }
 
+    public interface TimeConstructor
+    {
+        TimeKeeper accept(TimeUnit unit, Long duration, @NotNull LocalPlayer player);
+    }
+
     public enum TimeMethods
     {
         GAMETIME("game time", GameTime::new),
-        REALTIME("real time", RealTime::new);
+        REALTIME("real time", RealTime::new),
+        DIMENSION_TIME("dimension time", DimensionTime::new);
 
         private final String displayString;
-        private final BiFunction<TimeUnit, Long, TimeKeeper> supplier;
+        private final TimeConstructor supplier;
 
-        TimeMethods(String displayName, BiFunction<TimeUnit, Long, TimeKeeper> supplier)
+        TimeMethods(String displayName, TimeConstructor supplier)
         {
             this.displayString = displayName;
             this.supplier = supplier;
@@ -78,9 +86,9 @@ public abstract class TimeKeeper
             return Tooltip.create(Component.translatable("br.compass.time_methods.%s.tooltip".formatted(this.name().toLowerCase())));
         }
 
-        public TimeKeeper createTimeMethod(TimeUnit timeUnit, long time)
+        public TimeKeeper createTimeMethod(TimeUnit timeUnit, long time, @NotNull LocalPlayer player)
         {
-            return supplier.apply(timeUnit, time);
+            return supplier.accept(timeUnit, time, player);
         }
 
     }

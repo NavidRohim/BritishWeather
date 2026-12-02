@@ -76,7 +76,7 @@ public class LastSleptBedPin extends TimedPin
                 ColorHelper.FADED_WHITE,
                 EntrySettings.builtin(),
                 TrackedJourney.empty(),
-                new GameTime(TimeUnit.MINUTES, 30)
+                new GameTime(TimeUnit.MINUTES, 30, null)
         );
         this.renderer = new BedEntryRenderer(this);
     }

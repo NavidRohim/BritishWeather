@@ -86,7 +86,7 @@ public class VehicleEntryGroup extends AbstractEntryGroup<VehicleEntryGroup.Vehi
         private final VehicleEntity vehicle;
         private final Identifier texture;
 
-        public VehicleEntry(VehicleEntity entity, Identifier texture)
+        private VehicleEntry(VehicleEntity entity, Identifier texture)
         {
             this.vehicle = entity;
             super(entity.position(), entity.level().dimension().identifier().toString(), "?", ColorHelper.WHITE, settings);

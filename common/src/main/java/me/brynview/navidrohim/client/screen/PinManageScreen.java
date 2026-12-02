@@ -8,7 +8,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import me.brynview.navidrohim.BritishWeather;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
@@ -43,7 +42,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -268,7 +266,8 @@ public class PinManageScreen extends Screen
             Compass.addEntry(new PinEntry(getMarker(), level, finalPos, getHighlightColor(), settings, TrackedJourney.empty())); // no
         } else
         {
-            TimeKeeper chosenMethod = timeMethod.createTimeMethod(selectedTimeUnit, expiryTime);
+            assert minecraft.player != null : "Player is somehow null.";
+            TimeKeeper chosenMethod = timeMethod.createTimeMethod(selectedTimeUnit, expiryTime, minecraft.player);
             Compass.addEntry(new TimedPin(getMarker(), level, finalPos, getHighlightColor(), settings, TrackedJourney.empty(), chosenMethod)); // no
         }
     }

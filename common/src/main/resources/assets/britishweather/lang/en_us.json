@@ -63,8 +63,9 @@
   "br.keybind.zoom_modifier": "Zoom + (scroll up / down)",
   "br.keybind.teleport": "Teleport to pin",
 
-  "br.compass.time_methods.gametime.tooltip": "Timer will only countdown whilst in-game.",
-  "br.compass.time_methods.realtime.tooltip": "Timer will countdown in-game and while offline.",
+  "br.compass.time_methods.gametime.tooltip": "Timer will only countdown whilst in-game regardless of dimension.",
+  "br.compass.time_methods.realtime.tooltip": "Timer will countdown in real time, regardless if your online or offline.",
+  "br.compass.time_methods.dimension_time.tooltip": "Timer will only countdown when in the same dimension as the pin.",
   "br.pin_creation_screen.persistent_checkbox.selected.tooltip": "Will be persistent through game sessions",
   "br.pin_creation_screen.persistent_checkbox.unselected.tooltip": "Non-persistent. Will disappear when you leave",
   "br.pin_creation_screen.should_show_dist.selected.tooltip": "Show extra info",
