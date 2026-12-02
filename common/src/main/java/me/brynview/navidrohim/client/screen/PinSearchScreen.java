@@ -84,7 +84,7 @@ public class PinSearchScreen extends Screen
             new SortingMethodWrapper(Map.Entry.comparingByValue(), Component.literal("Distance"))
     );
 
-    private static final Identifier SORT_BY_BUTTON_SPRITE = Identifier.withDefaultNamespace("friends/sort_alphabetical");
+    private static final Identifier SORT_BY_BUTTON_SPRITE = Identifier.withDefaultNamespace("server_list/move_up");
 
     private static final Component PIN_SEARCH_NARRATION = Component.translatable("br.search_screen.pin_search.narration");
     private static final Component PIN_SEARCH_BOX_HELP = Component.translatable("br.search_screen.pin_search.hint");
