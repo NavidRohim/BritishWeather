@@ -43,6 +43,7 @@ public class EntryRenderer<T extends AbstractEntry>
     }
 
     protected float screenYRow = 0;
+    public int distanceFromPlayer;
     public float distanceFromHeadingDeg;
     public float angleYawFromHeading;
     public float angleTiltFromHeading;
@@ -97,7 +98,9 @@ public class EntryRenderer<T extends AbstractEntry>
         }
 
         boolean isHighlightable = context.isXHighlightable(screenX);
+
         distanceFromHeadingDeg = Math.abs(Mth.wrapDegrees(context.yaw - angleYawFromHeading));
+        distanceFromPlayer = (int) entryPos.distanceTo(context.playerPosition); // TODO: This does NOT need to recalculate every render frame. Fix tomorrow by calculating on every tick or so.
 
         if (owner.isTracked())
         {

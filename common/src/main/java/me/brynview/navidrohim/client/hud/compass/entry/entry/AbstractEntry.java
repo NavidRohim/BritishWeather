@@ -8,18 +8,21 @@ import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.NotImplementedException;
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
-/*
- * DefaultEntry should be extended but is not abstract as it does have functionality by itself.
- * An "entry" in HudCompass context is something that can be rendered on the compass. Perhaps a pin, objective or waypoint.
- */
-public abstract class AbstractEntry implements TickableAndExpirable
+public abstract class AbstractEntry implements TickableAndExpirable, Comparable<AbstractEntry>
 {
-
-    public record PinSlots(List<String> slots, int widestSlot, int size) {}
+    public record PinSlots(List<String> slots, int widestSlot, int size)
+    {
+    }
 
     protected String marker; // What text will be rendered on the compass.
     protected Vec3 position; // Position of the entry in-game.
@@ -116,7 +119,7 @@ public abstract class AbstractEntry implements TickableAndExpirable
             slots.add("This pin cannot be edited.");
         }
         slots.add(getReadablePosition());
-        slots.add("Distance: %s blocks away".formatted(MathHelper.getDistance(getPosition(), compass.context.playerPosition)));
+        slots.add("Distance: %s blocks away".formatted(this.getRenderer().distanceFromPlayer));
 
         return slots;
     }
@@ -187,5 +190,11 @@ public abstract class AbstractEntry implements TickableAndExpirable
     public void untrack()
     {
         throw new NotImplementedException();
+    }
+
+    @Override
+    public int compareTo(@NonNull AbstractEntry o)
+    {
+        return Double.compare(this.renderer.distanceFromPlayer, o.renderer.distanceFromPlayer);
     }
 }

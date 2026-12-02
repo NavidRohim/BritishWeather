@@ -307,7 +307,6 @@ public class PinSearchScreen extends Screen
     private void refresh()
     {
         reset();
-
         for (AbstractEntry allEntry : EntryManager.getEntriesInDimension(levelKey))
         {
             if (typed.isEmpty() || allEntry.getMarker().toLowerCase().contains(typed.toLowerCase()))
@@ -324,6 +323,7 @@ public class PinSearchScreen extends Screen
         }
 
         hints = new ArrayList<>(entriesMatching.entrySet());
+        hints.sort(Map.Entry.comparingByValue());
         scrollEntry(0);
     }
 
