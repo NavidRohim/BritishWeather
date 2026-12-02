@@ -7,13 +7,11 @@ import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
-import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -73,6 +71,21 @@ public class PinSearchScreen extends Screen
         }
     }
 
+    record SortingMethodWrapper(Comparator<Map.Entry<String, AbstractEntry>> sortingFunction, Component name)
+    {
+        public Tooltip getTooltip()
+        {
+            return Tooltip.create(Component.literal("Sort by: ").append(name));
+        }
+    }
+
+    private static final List<SortingMethodWrapper> SORTING_METHOD_WRAPPER_LIST = List.of(
+            new SortingMethodWrapper(Map.Entry.comparingByKey(), Component.literal("Name")),
+            new SortingMethodWrapper(Map.Entry.comparingByValue(), Component.literal("Distance"))
+    );
+
+    private static final ScaledWidgetSprites SORT_BY_BUTTON_SPRITE = new ScaledWidgetSprites(Identifier.withDefaultNamespace("friends/sort_alphabetical"), 12, 12);
+
     private static final Component PIN_SEARCH_NARRATION = Component.translatable("br.search_screen.pin_search.narration");
     private static final Component PIN_SEARCH_BOX_HELP = Component.translatable("br.search_screen.pin_search.hint");
     private static final double FAT_TEXT_SCALE = 1.8D;
@@ -83,6 +96,7 @@ public class PinSearchScreen extends Screen
     private static final int VERTICAL_SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
     private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + VERTICAL_SLOT_SPACING;
 
+    private SortingMethodWrapper sortingMethod = SORTING_METHOD_WRAPPER_LIST.getFirst();
     private StyledEditBox searchBox;
     private @Nullable SpriteIconButton editButton;
     private @Nullable AbstractEntry selectedEntryOld;
@@ -98,7 +112,6 @@ public class PinSearchScreen extends Screen
     private int entryIndex = 0;
     private int widestMarker = 0;
     private int masterLayoutWidth = 0;
-
 
     // Scroll animation values
     private static final float SCROLL_EASE_SPEED = 18F; // Higher = snappier. ~18 settles in roughly 200ms.
@@ -170,6 +183,16 @@ public class PinSearchScreen extends Screen
                 .tooltip(Component.translatable("br.search_screen.edit_button.tooltip"))
                 .build(); // TODO: when done editing, return to search screen.
 
+        SpriteIconCycleButton<SortingMethodWrapper> sortBy = SpriteIconCycleButton.builder(CommonComponents.EMPTY, SortingMethodWrapper::name, sortingMethod)
+                .size(16, 16)
+                .sprite((_) -> SORT_BY_BUTTON_SPRITE)
+                .withTooltip(SortingMethodWrapper::getTooltip)
+                .withValues(SORTING_METHOD_WRAPPER_LIST)
+                .build(width - 20, 4, (_, newWrapper) -> {
+                    sortingMethod = newWrapper;
+                    refresh();
+                });
+
         master.addChild(searchBox);
         master.addChild(deleteButton);
         master.addChild(trackButton);
@@ -183,6 +206,7 @@ public class PinSearchScreen extends Screen
         master.visitWidgets(this::addRenderableWidget);
         master.setPosition(5, height / 2);
 
+        this.addRenderableWidget(sortBy);
         this.setInitialFocus(searchBox);
 
         masterLayoutWidth = master.getWidth();
@@ -321,9 +345,8 @@ public class PinSearchScreen extends Screen
                 entriesMatching.put(marker, allEntry);
             }
         }
-
         hints = new ArrayList<>(entriesMatching.entrySet());
-        hints.sort(Map.Entry.comparingByValue());
+        hints.sort(sortingMethod.sortingFunction);
         scrollEntry(0);
     }
 
