@@ -28,3 +28,13 @@ As this project is not very serious, I have bundled another experimental project
 
 Expect this code to not work at all, be buggy, or not work as "advertised".
 This project exists for me to learn, and not to provide true functionality. If you want that, go download another compass mod.
+
+#### Controller controls (Fabric)
+
+Install [Controlify 3.5.3 for Minecraft 26.3](https://modrinth.com/mod/controlify/version/fo76vL20) on the client. In Controlify's controller bindings, look for **British Weather**. The bindings are unassigned so they don't take over existing controls.
+
+- Assign **Pin view**, then hold it while pressing your assigned button to create, search, edit, delete, track, or teleport to a pin. Teleport still requires permission.
+- Bind **Zoom compass in** and **Zoom compass out** for direct zoom without the mouse wheel.
+- In the pin search screen, bind **Next search result** and **Previous search result** to change the selected pin. Use Controlify's standard screen controls for buttons and text fields.
+
+Controlify isn't required for keyboard and mouse or on a dedicated server.

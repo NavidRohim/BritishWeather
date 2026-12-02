@@ -62,6 +62,10 @@
   "br.keybind.track_pin": "Track / untrack pin",
   "br.keybind.zoom_modifier": "Zoom + (scroll up / down)",
   "br.keybind.teleport": "Teleport to pin",
+  "controlify.binding.britishweather.zoom_in": "Zoom compass in",
+  "controlify.binding.britishweather.zoom_out": "Zoom compass out",
+  "controlify.binding.britishweather.next_pin": "Next search result",
+  "controlify.binding.britishweather.previous_pin": "Previous search result",
 
   "br.compass.time_methods.gametime.tooltip": "Timer will only countdown whilst in-game regardless of dimension.",
   "br.compass.time_methods.realtime.tooltip": "Timer will countdown in real time, regardless if your online or offline.",

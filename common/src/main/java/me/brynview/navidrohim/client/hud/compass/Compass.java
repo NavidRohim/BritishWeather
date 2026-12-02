@@ -284,7 +284,7 @@ public class Compass
         // Calculate compass dimensions
         float partialTicks = guiGraphics.partialTicks();
         float yaw = smoothYaw(mc.gameRenderer.mainCamera().yaw());
-        boolean compassView = !(KeyHandler.ENTRY_HUD_KEY.isDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
+        boolean compassView = !(KeyHandler.isPinViewDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
 
         context = new CompassRenderContext(scaledWidth, scaledHeight, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
 
@@ -576,6 +576,11 @@ public class Compass
 
     public void displayZoom(int zoomStep)
     {
+        if (context == null)
+        {
+            return;
+        }
+
         int newZoomAmount = displayZoom + zoomStep;
 
         if (newZoomAmount < 1)
