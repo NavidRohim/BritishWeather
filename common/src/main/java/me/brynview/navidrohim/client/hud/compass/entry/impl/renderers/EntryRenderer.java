@@ -43,7 +43,6 @@ public class EntryRenderer<T extends AbstractEntry>
     }
 
     protected float screenYRow = 0;
-    public int distanceFromPlayer;
     public float distanceFromHeadingDeg;
     public float angleYawFromHeading;
     public float angleTiltFromHeading;
@@ -100,7 +99,6 @@ public class EntryRenderer<T extends AbstractEntry>
         boolean isHighlightable = context.isXHighlightable(screenX);
 
         distanceFromHeadingDeg = Math.abs(Mth.wrapDegrees(context.yaw - angleYawFromHeading));
-        distanceFromPlayer = (int) entryPos.distanceTo(context.playerPosition); // TODO: This does NOT need to recalculate every render frame. Fix tomorrow by calculating on every tick or so.
 
         if (owner.isTracked())
         {
@@ -356,7 +354,7 @@ public class EntryRenderer<T extends AbstractEntry>
         Vec3 playerPos = compassRenderContext.playerPosition;
         if (owner.getSettings().shouldShowDistance() && (shouldTakePriority() || owner.isBuiltIn()))
         {
-            int distance = MathHelper.getDistance(owner.getPosition(guiGraphicsExtractor.partialTicks()), playerPos);
+            int distance = owner.distanceFromPlayer;
 
             String prefix = "";
             double heightDiff = playerPos.y - owner.getPosition().y;
@@ -376,7 +374,7 @@ public class EntryRenderer<T extends AbstractEntry>
             }
 
             // Draw distance from entry
-            String distanceFromObjective = prefix + MathHelper.getDistance(playerPos, owner.getPosition(guiGraphicsExtractor.partialTicks())) + "m" + owner.getExtraInformation();
+            String distanceFromObjective = prefix + distance + "m" + owner.getExtraInformation();
             int xOnCompass = compassRenderContext.centerStringAroundX(distanceFromObjective, screenX);
 
             guiGraphicsExtractor.text(mc.font, distanceFromObjective, xOnCompass, compassRenderContext.getYRowOnCompass(screenYRow + 1), renderColour, owner.getSettings().shouldShowShadow());

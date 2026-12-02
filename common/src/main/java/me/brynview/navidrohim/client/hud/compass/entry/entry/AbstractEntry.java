@@ -5,8 +5,10 @@ import me.brynview.navidrohim.client.hud.compass.entry.TickableAndExpirable;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.util.ColorHelper;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.NotImplementedException;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -31,6 +33,7 @@ public abstract class AbstractEntry implements TickableAndExpirable, Comparable<
     public int highlightColor;
     public int highlightBgColour;
     public int defaultColour;
+    public int distanceFromPlayer;
 
     public AbstractEntry(Vec3 position, String level, String marker, int colour, EntrySettings settings)
     {
@@ -113,7 +116,7 @@ public abstract class AbstractEntry implements TickableAndExpirable, Comparable<
             slots.add("This pin cannot be edited.");
         }
         slots.add(getReadablePosition());
-        slots.add("Distance: %s blocks away".formatted(this.getRenderer().distanceFromPlayer));
+        slots.add("Distance: %s blocks away".formatted(distanceFromPlayer));
 
         return slots;
     }
@@ -189,6 +192,12 @@ public abstract class AbstractEntry implements TickableAndExpirable, Comparable<
     @Override
     public int compareTo(@NonNull AbstractEntry o)
     {
-        return Double.compare(this.renderer.distanceFromPlayer, o.renderer.distanceFromPlayer);
+        return Double.compare(distanceFromPlayer, o.distanceFromPlayer);
+    }
+
+    @Override
+    public void tick(@NotNull LocalPlayer player)
+    {
+        distanceFromPlayer = (int) position.distanceTo(player.position()); // TODO: This does NOT need to recalculate every render frame. Fix tomorrow by calculating on every tick or so.
     }
 }

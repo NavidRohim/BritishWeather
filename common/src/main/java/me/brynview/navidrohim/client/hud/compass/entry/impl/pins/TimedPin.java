@@ -90,6 +90,7 @@ public class TimedPin extends PinEntry
     @Override
     public void tick(@NotNull LocalPlayer player)
     {
+        super.tick(player);
         this.timeMethod.tick();
     }
 
