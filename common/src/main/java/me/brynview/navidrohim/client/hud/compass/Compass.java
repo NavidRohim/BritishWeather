@@ -23,14 +23,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -84,25 +82,25 @@ public class Compass
 
         public final boolean isTracking;
 
-        public CompassRenderContext(int width, int height, float partialTick, float yaw, final @NotNull LocalPlayer player, final Compass compass, float zoom, boolean isTracking)
+        public CompassRenderContext(int width, int x, int y, float partialTick, float yaw, final @NotNull LocalPlayer player, final Compass compass, float zoom, boolean isTracking)
         {
             this.isTracking = isTracking;
             this.player = player;
+            this.partialTicks = partialTick;
             this.font = compass.mc.font;
-            this.compassWidth = (int) (((float) BritishWeather.getConfig().getCompassSize() / 100f) * (float) width); // All these float are dumb
-            this.compassWidthHalf = compassWidth / 2;
             this.zoom = zoom;
 
-            this.partialTicks = partialTick;
-            this.centerX = width / 2;
+            this.compassWidth = width;
+            this.compassWidthHalf = compassWidth / 2;
 
+            this.centerX = x;
             this.leftX = centerX - compassWidthHalf;
             this.leftContentX = leftX - 8;
 
             this.rightX = centerX + compassWidthHalf;
             this.rightContentX = rightX + 13;
 
-            this.y = height - (int) (((float) BritishWeather.getConfig().getCompassY() / 100f) * (float) height); // All these float are dumb;
+            this.y = y;
             this.contentY = y + Constants.LINE_HEIGHT_HALVED;
 
             this.yaw = yaw;
@@ -269,12 +267,12 @@ public class Compass
     private static final FormattedCharSequence EAST = GeneralUtils.getFormattedChar('E');
     private static final FormattedCharSequence WEST = GeneralUtils.getFormattedChar('W');
 
-    public void render(GuiGraphicsExtractor guiGraphics, int scaledWidth, int scaledHeight, boolean isDummy)
+    public void render(GuiGraphicsExtractor guiGraphics, int compassWidth, int x, int y, boolean isDummy)
     {
         final LocalPlayer player = mc.player;
         Screen currentScreen = mc.gui.screen();
 
-        if ((currentScreen instanceof PinManageScreen) && !isDummy || player == null || !BritishWeather.getConfig().shouldRenderCompass() || currentScreen instanceof PinSearchScreen)
+        if ((currentScreen instanceof PinManageScreen) && !isDummy || player == null || !BritishWeather.getConfig().shouldRenderCompass())
         {
             return;
         }
@@ -286,7 +284,7 @@ public class Compass
         float yaw = smoothYaw(mc.gameRenderer.mainCamera().yaw());
         boolean compassView = !(KeyHandler.ENTRY_HUD_KEY.isDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
 
-        context = new CompassRenderContext(scaledWidth, scaledHeight, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
+        context = new CompassRenderContext(compassWidth, x, y, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
 
         // Compass background
         drawBackground(guiGraphics);
@@ -303,7 +301,7 @@ public class Compass
             // Draw all living entities
             if (BritishWeather.getConfig().shouldShowEntitiesOnCompass())
             {
-                drawEntities(player, guiGraphics);
+                drawEntities(guiGraphics);
             }
 
             // Render N/E/S/W
@@ -327,7 +325,7 @@ public class Compass
             }
             drawElytraSpeed(guiGraphics);
 
-            if (BritishWeather.getConfig().shouldShowKeyHelper())
+            if (BritishWeather.getConfig().shouldShowKeyHelper() && currentScreen == null)
             {
                 KeyHandler.extractKeyHelper(guiGraphics, context.font, KeyHandler.HOTBAR_WIDTH_HEIGHT_WITH_SPACING);
             }
@@ -406,7 +404,7 @@ public class Compass
         }
     }
 
-    private void drawEntities(LocalPlayer player, GuiGraphicsExtractor guiGraphics)
+    private void drawEntities(GuiGraphicsExtractor guiGraphics)
     {
         entitiesNearPlayer.forEach(entity -> {
 
@@ -431,14 +429,13 @@ public class Compass
             } else
             {
                 // Distance form entity. Used for the icon opacity. Further away, more transparent. Closer, more opaque
-                int distanceFromEntity = MathHelper.getDistance(context.playerPosition, entityPosLerp);
-
+                int distanceFromEntity = (int) context.playerPosition.distanceTo(entityPosLerp);
                 // SCALE_MAX is the maximum value iconScale can be. Cannot be over 255 because 255 is white.
                 int iconScale = ColorHelper.getOpacity(BritishWeather.getConfig().entityDetectionDistance(), distanceFromEntity, true);
-                int livingEntity = ColorHelper.getColourForEntity(entity, player, iconScale); // Colour entity will be on the compass.
+                ColorHelper.ColourAndShadow livingEntity = ColorHelper.getColourForEntity(entity, context.player, iconScale); // Colour entity will be on the compass.
 
                 // Entity x offset on screen. ex will be MAX_VALUE if the entity is off-screen.
-                guiGraphics.text(mc.font, ENTITY, xForEntity, context.y, livingEntity, false);
+                guiGraphics.text(mc.font, ENTITY, xForEntity, context.y, livingEntity.colour(), livingEntity.shadow());
             }
         });
     }

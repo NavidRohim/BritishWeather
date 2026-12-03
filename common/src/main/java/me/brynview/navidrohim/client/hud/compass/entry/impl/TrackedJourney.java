@@ -54,7 +54,7 @@ public class TrackedJourney
     }
 
     public double getJourneyProgress(Vec3 current) {
-        if (MathHelper.getDistance(current, end) == 0)
+        if (current.distanceToSqr(end) == 0)
         {
             return 100.0;
         }

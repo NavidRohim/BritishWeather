@@ -7,13 +7,6 @@ Helpers for the compass
  */
 public class MathHelper
 {
-    public static int getDistance(Vec3 currentPos, Vec3 distantPos)
-    {
-        Vec3 relativePos = distantPos.subtract(currentPos);
-        // Pythagoras
-        return (int) Math.sqrt((relativePos.x*relativePos.x + relativePos.z*relativePos.z));
-    }
-
     /*
     Get angle from current position to a distant position
      */

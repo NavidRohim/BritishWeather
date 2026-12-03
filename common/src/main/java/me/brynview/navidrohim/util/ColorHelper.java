@@ -13,6 +13,10 @@ import java.awt.*;
 
 public class ColorHelper {
 
+    public record ColourAndShadow(int colour, boolean shadow)
+    {}
+
+    public static final int TRANSPARENT = rgb(0, 0, 0, 0);
     public static final int FADED_WHITE = rgb(210, 210, 210, 240);
     public static final int WHITE = decode("#FFFFFF").getRGB();
     public static final int RED = decode("#FF0000").getRGB();
@@ -61,17 +65,20 @@ public class ColorHelper {
         return (colour & 0x00FFFFFF) | (opacity << 24);
     }
 
-    public static int getColourForEntity(LivingEntity entity, @Nullable LocalPlayer owner, int opacity)
+    public static ColourAndShadow getColourForEntity(LivingEntity entity, @Nullable LocalPlayer owner, int opacity)
     {
+        int colour = NEUTRAL;
+        boolean shadow = false;
         switch (entity)
         {
             case Player _ ->
             {
-                return shiftColourToOpacity(PLAYER, opacity);
+                colour = PLAYER;
+                shadow = true;
             }
             case Monster _ ->
             {
-                return shiftColourToOpacity(HOSTILE, opacity);
+                colour = HOSTILE;
             }
             case OwnableEntity tamableAnimal ->
             {
@@ -79,14 +86,16 @@ public class ColorHelper {
                     tamableAnimal instanceof AbstractHorse horseLike && horseLike.isTamed()
                 )
                 {
-                    return shiftColourToOpacity(ALLY, opacity);
+                    colour = ALLY;
+                    shadow = true;
                 }
             }
             default ->
             {
             }
         }
-        return shiftColourToOpacity(NEUTRAL, opacity);
+
+        return new ColourAndShadow(shiftColourToOpacity(colour, opacity), shadow);
     }
 
     public static int getBackgroundColour(int colour)

@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuDevice;
+import me.brynview.navidrohim.BritishWeather;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
@@ -134,13 +135,7 @@ public class PinManageScreen extends Screen
         );
 
         afterAction = after;
-
-        if (isEditing)
-        {
-            settings = editablePin.getSettings();
-        } else {
-            settings = EntrySettings.defaults().setYawAndTilt(player.getRotationVector());
-        }
+        settings = isEditing ? editablePin.getSettings() : EntrySettings.defaults().setYawAndTilt(player.getRotationVector());
     }
 
     @Override
@@ -439,10 +434,11 @@ public class PinManageScreen extends Screen
     {
         Minecraft mc = Minecraft.getInstance();
         Compass compass = Compass.getInstance();
-        int scaledWidth = mc.getWindow().getGuiScaledWidth();
-        int scaledHeight = mc.getWindow().getGuiScaledHeight();
 
-        compass.render(guiGraphicsExtractor, scaledWidth, scaledHeight, true);
+        int scaledWidth = mc.getWindow().getGuiScaledWidth();
+        int cw = (int) (((float) BritishWeather.getConfig().getCompassSize() / 100f) * (float) scaledWidth);
+
+        compass.render(guiGraphicsExtractor, cw, scaledWidth / 2, 20, true);
 
         if (settings.shouldOnlyShowInSearchScreen())
         {

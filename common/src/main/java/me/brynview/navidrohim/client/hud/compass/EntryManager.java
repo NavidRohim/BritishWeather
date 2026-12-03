@@ -93,29 +93,33 @@ public class EntryManager
             for (Map.Entry<String, Tag> stringTagEntry : nbtR.entrySet())
             {
                 String codecName = stringTagEntry.getKey().split("\\.")[0];
-                @Nullable Codec<? extends PinEntry> codecForPin = EntryManager.PIN_CONSTRUCTORS.get(codecName);
-
-                if (codecForPin != null)
+                try
                 {
-                    PinEntry decodedPin = codecForPin.parse(NbtOps.INSTANCE, stringTagEntry.getValue()).getOrThrow();
-                    addEntry(decodedPin);
+                    @Nullable Codec<? extends PinEntry> codecForPin = EntryManager.PIN_CONSTRUCTORS.get(codecName);
 
-                    if (trackedPinId.equals(decodedPin.getId()) && decodedPin.isTracked())
+                    if (codecForPin != null)
                     {
-                        Compass.getInstance().setTrackedPin(decodedPin);
-                    } else if (!trackedPinId.equals(decodedPin.getId()) && decodedPin.isTracked())
-                    {
-                        // Maybe don't reset but set trackedJourney.tracked to `false` and leave other information
-                        Constants.LOG.warn("Pin \"{}\" is marked as tracked, but NBT `tracked` value is not pointing to this pin. Resetting pin tracking information.", decodedPin.getId());
-                        decodedPin.trackedJourney.reset();
+                        PinEntry decodedPin = codecForPin.parse(NbtOps.INSTANCE, stringTagEntry.getValue()).getOrThrow();
+                        addEntry(decodedPin);
+
+                        if (trackedPinId.equals(decodedPin.getId()) && decodedPin.isTracked())
+                        {
+                            Compass.getInstance().setTrackedPin(decodedPin);
+                        } else if (!trackedPinId.equals(decodedPin.getId()) && decodedPin.isTracked())
+                        {
+                            // Maybe don't reset but set trackedJourney.tracked to `false` and leave other information
+                            Constants.LOG.warn("Pin \"{}\" is marked as tracked, but NBT `tracked` value is not pointing to this pin. Resetting pin tracking information.", decodedPin.getId());
+                            decodedPin.trackedJourney.reset();
+                        }
+                    } else if (!stringTagEntry.getKey().equals("tracked")) {
+                        Constants.LOG.error("Pin {} has no registered constructor! This is bad!", stringTagEntry.getKey());
                     }
-                } else if (!stringTagEntry.getKey().equals("tracked")) {
-                    Constants.LOG.error("Pin {} has no registered constructor! This is bad!", stringTagEntry.getKey());
+                } catch (NullPointerException | IllegalStateException exc)
+                {
+                    Constants.LOG.error("Corrupted pin with name {}. Error: {}", stringTagEntry, exc.getMessage());
+                    Constants.LOG.error("Continuing without corrupted pin.");
                 }
             }
-        } catch (NullPointerException | IllegalStateException exc)
-        {
-            Constants.LOG.error("Corrupted pin. Error: {}", exc.getMessage());
         } catch (IOException exc)
         {
             Constants.LOG.error("Could not read pins for {}. Error: {}", getCurrentPath(), exc.getMessage());

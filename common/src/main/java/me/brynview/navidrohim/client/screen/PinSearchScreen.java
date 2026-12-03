@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.NonNull;
 
@@ -100,14 +101,14 @@ public class PinSearchScreen extends Screen
     private StyledEditBox searchBox;
     private @Nullable SpriteIconButton editButton;
     private @Nullable AbstractEntry selectedEntryOld;
-    public @Nullable AbstractEntry selectedEntry;
+    private @Nullable AbstractEntry selectedEntry;
     private final Compass compass;
 
-    private final HashMap<String, AbstractEntry> entriesMatching = new HashMap<>();
     private final LocalPlayer localPlayer;
     private final ResourceKey<Level> levelKey;
     private String typed = "";
 
+    private final HashMap<String, AbstractEntry> entriesMatching = new HashMap<>();
     private List<Map.Entry<String, AbstractEntry>> hints = List.of();
     private int entryIndex = 0;
     private int widestMarker = 0;
@@ -188,7 +189,7 @@ public class PinSearchScreen extends Screen
                 .sprite((_) -> SORT_BY_BUTTON_SPRITE)
                 .withTooltip(SortingMethodWrapper::getTooltip)
                 .withValues(SORTING_METHOD_WRAPPER_LIST)
-                .build(width - 20, 4, (_, newWrapper) -> {
+                .build(5, 5, (_, newWrapper) -> {
                     sortingMethod = newWrapper;
                     refresh();
                 });
@@ -213,13 +214,6 @@ public class PinSearchScreen extends Screen
 
         refresh();
         typedString(searchBox.getValue());
-
-        if (entryIndex == 0) // entryIndex may not be 0 if it's created from the edit screen callback. If it is, use the entryIndex value provided instead of the middle value.
-        {
-            scrollEntry(hints.size() / 2);
-            animatedIndex = entryIndex;
-        }
-
     }
 
     private void deleteWrapper()
@@ -341,10 +335,16 @@ public class PinSearchScreen extends Screen
                     marker += " (%s)".formatted(allEntry.getReadablePosition());
                 }
 
-                widestMarker = (int) Math.max(minecraft.font.width(marker) * FAT_TEXT_SCALE, masterLayoutWidth);
+                int markerWidth = (int) (minecraft.font.width(marker) * FAT_TEXT_SCALE);
+                if (markerWidth > widestMarker)
+                {
+                    widestMarker = markerWidth;
+                }
                 entriesMatching.put(marker, allEntry);
             }
         }
+
+        widestMarker = Math.max(widestMarker, masterLayoutWidth) + 5;
         hints = new ArrayList<>(entriesMatching.entrySet());
         hints.sort(sortingMethod.sortingFunction);
         scrollEntry(0);
@@ -492,13 +492,20 @@ public class PinSearchScreen extends Screen
                 graphics.text(minecraft.font, entrySlots.slots().get(i), x + HORIZONTAL_SLOT_SPACING, baseSlotYPos + (SLOT_HEIGHT * i), textColour, false);
             }
         } else {
-            graphics.fill(x, y, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT, entry.getRenderer().renderColour);
+            graphics.fill(x - 1, y - 1, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, entry.getRenderer().backgroundColour);
+            graphics.fill(x, y, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT, entry.highlightColor);
         }
     }
 
     @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics)
     {
+        Matrix3x2fStack matrixStack = graphics.pose();
+        matrixStack.pushMatrix();
+        // Map the vertical gradient's local (x, y) to screen (y, height - x)
+        matrixStack.mul(new Matrix3x2f(0, -1, 1, 0, 0, height));
+        graphics.fillGradient(0, 0, height, widestMarker, -804253680, ColorHelper.TRANSPARENT);
+        matrixStack.popMatrix();
     }
 
     /**
