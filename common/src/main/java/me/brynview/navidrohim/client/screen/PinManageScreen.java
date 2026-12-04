@@ -8,7 +8,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuDevice;
-import me.brynview.navidrohim.BritishWeather;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
@@ -17,7 +16,7 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.TrackedJourney;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.TimedPin;
 import me.brynview.navidrohim.client.hud.compass.entry.TimeKeeper;
-import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
+import me.brynview.navidrohim.client.screen.elements.DummyPin;
 import me.brynview.navidrohim.client.screen.elements.impl.StyledCheckbox;
 import me.brynview.navidrohim.client.screen.elements.impl.ColourEditBox;
 import me.brynview.navidrohim.client.screen.elements.AbstractIntegerEditBox;
@@ -48,7 +47,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.concurrent.TimeUnit;
 
-public class PinManageScreen extends Screen
+public class PinManageScreen extends Screen implements DummyPin
 {
 
     private final static ImmutableMap<String, Vec3> easterEggPositions = ImmutableMap.of(
@@ -71,8 +70,6 @@ public class PinManageScreen extends Screen
     private static final int PICKER_GLASS_SIZE = 18;
     private static final int PICKER_GLASS_OFFSET = 22;
     private static final int PICKER_COLOUR_SPACING = 4;
-    private static final String DUMMY_DISTANCE_MARKER = "0m -";
-    private static final int DUMMY_MARKER_WIDTH_HALF = 11;
 
     private static final Component pressAnyToExit = Component.translatable("br.pin_creation_screen.press_any_to_exit");
     private static final Component title = Component.literal("Pin manager");
@@ -254,23 +251,23 @@ public class PinManageScreen extends Screen
     {
 
         long expiryTime = this.integerEditBox.getLongValue();
-        Vec3 finalPos = easterEggPositions.getOrDefault(getMarker(), pinPosition);
+        Vec3 finalPos = easterEggPositions.getOrDefault(pinMarker(), pinPosition);
 
         if (expiryTime == 0)
         {
-            Compass.addEntry(new PinEntry(getMarker(), level, finalPos, getHighlightColor(), settings, TrackedJourney.empty())); // no
+            Compass.addEntry(new PinEntry(pinMarker(), level, finalPos, pinColour(), settings, TrackedJourney.empty())); // no
         } else
         {
             assert minecraft.player != null : "Player is somehow null.";
             TimeKeeper chosenMethod = timeMethod.createTimeMethod(selectedTimeUnit, expiryTime, minecraft.player);
-            Compass.addEntry(new TimedPin(getMarker(), level, finalPos, getHighlightColor(), settings, TrackedJourney.empty(), chosenMethod)); // no
+            Compass.addEntry(new TimedPin(pinMarker(), level, finalPos, pinColour(), settings, TrackedJourney.empty(), chosenMethod)); // no
         }
     }
 
     private void edit()
     {
-        pin.setMarker(getMarker());
-        pin.setHighlightColor(getHighlightColor());
+        pin.setMarker(pinMarker());
+        pin.setHighlightColor(pinColour());
         pin.getRenderer().onFocus();
     }
 
@@ -329,7 +326,7 @@ public class PinManageScreen extends Screen
         if (!isSelectingColour)
         {
             super.extractBackground(graphics);
-            renderDummy(graphics);
+            DummyPin.super.renderDummy(graphics);
         }
     }
 
@@ -369,16 +366,6 @@ public class PinManageScreen extends Screen
         this.gBox.setIntValue(g);
         this.bBox.setIntValue(b);
         frameCounter = 0;
-    }
-
-    private int getHighlightColor()
-    {
-        return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
-    }
-
-    private String getMarker()
-    {
-        return this.markerBox.getValue();
     }
 
     private void renderColourDropper(GuiGraphicsExtractor guiGraphicsExtractor)
@@ -430,53 +417,22 @@ public class PinManageScreen extends Screen
         }
     }
 
-    private void renderDummy(GuiGraphicsExtractor guiGraphicsExtractor)
+    @Override
+    public EntrySettings getEntrySettings()
     {
-        Minecraft mc = Minecraft.getInstance();
-        Compass compass = Compass.getInstance();
+        return settings;
+    }
 
-        int scaledWidth = mc.getWindow().getGuiScaledWidth();
-        int cw = (int) (((float) BritishWeather.getConfig().getCompassSize() / 100f) * (float) scaledWidth);
+    @Override
+    public int pinColour()
+    {
+        return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
+    }
 
-        compass.render(guiGraphicsExtractor, cw, scaledWidth / 2, 20, true);
-
-        if (settings.shouldOnlyShowInSearchScreen())
-        {
-            return;
-        }
-
-        int entryDummyX = compass.context.centerX;
-        int colour = getHighlightColor();
-
-        String marker = getMarker();
-        int finalMarkerLen = mc.font.width(marker) / 2;
-        int textCorner = entryDummyX - finalMarkerLen;
-
-        // 11 represents half the text width of the dummy distance marker. Because the distance marker in this case is final (won't change) there is no reason to calculate the width every time.
-        int dummyXWidthHalf = entryDummyX - DUMMY_MARKER_WIDTH_HALF;
-        int backgroundY = compass.context.getYRowOnCompass(-1) - 1;
-
-        if (settings.shouldShowBackground())
-        {
-            // wooo hardcoded everything without variables or comments
-            int x = (textCorner + finalMarkerLen * 2) + 2;
-            guiGraphicsExtractor.fill(textCorner - 2, backgroundY - 2, x, backgroundY + mc.font.lineHeight, ColorHelper.getBackgroundColour(colour));
-
-            if (!settings.isPersistent())
-            {
-                EntryRenderer.drawDottedOutline(guiGraphicsExtractor, textCorner - 3, backgroundY - 2, (finalMarkerLen * 2) + 5, mc.font.lineHeight + 2, colour);
-            } else {
-                guiGraphicsExtractor.outline(textCorner - 3, backgroundY - 3, (finalMarkerLen * 2) + 6, mc.font.lineHeight + 4, colour);
-            }
-        }
-
-        if (settings.shouldShowDistance())
-        {
-            guiGraphicsExtractor.text(mc.font, DUMMY_DISTANCE_MARKER, dummyXWidthHalf, compass.context.getYRowOnCompass(1), colour, settings.shouldShowShadow());
-        }
-
-        guiGraphicsExtractor.text(mc.font, marker, textCorner, backgroundY, colour, settings.shouldShowShadow());
-        guiGraphicsExtractor.verticalLine(entryDummyX, compass.context.getYRowOnCompass(0) - 2, compass.context.getYRowOnCompass(0.5), colour);
+    @Override
+    public String pinMarker()
+    {
+        return this.markerBox.getValue();
     }
 
     private final class IntegerEditBox extends AbstractIntegerEditBox

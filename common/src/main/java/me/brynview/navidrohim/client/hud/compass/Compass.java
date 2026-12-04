@@ -267,12 +267,12 @@ public class Compass
     private static final FormattedCharSequence EAST = GeneralUtils.getFormattedChar('E');
     private static final FormattedCharSequence WEST = GeneralUtils.getFormattedChar('W');
 
-    public void render(GuiGraphicsExtractor guiGraphics, int compassWidth, int x, int y, boolean isDummy)
+    public void draw(GuiGraphicsExtractor guiGraphics, int compassWidth, int x, int y, boolean forcePinView)
     {
         final LocalPlayer player = mc.player;
         Screen currentScreen = mc.gui.screen();
 
-        if ((currentScreen instanceof PinManageScreen) && !isDummy || player == null || !BritishWeather.getConfig().shouldRenderCompass())
+        if (player == null || !BritishWeather.getConfig().shouldRenderCompass())
         {
             return;
         }
@@ -282,7 +282,7 @@ public class Compass
         // Calculate compass dimensions
         float partialTicks = guiGraphics.partialTicks();
         float yaw = smoothYaw(mc.gameRenderer.mainCamera().yaw());
-        boolean compassView = !(KeyHandler.ENTRY_HUD_KEY.isDown() || currentScreen instanceof PinSearchScreen) && !isDummy;
+        boolean compassView = !(KeyHandler.ENTRY_HUD_KEY.isDown() || currentScreen instanceof PinSearchScreen || forcePinView);
 
         context = new CompassRenderContext(compassWidth, x, y, partialTicks, yaw, player, this, zoomAmount, trackedPin != null);
 
@@ -319,10 +319,7 @@ public class Compass
         {
             // Draw entry groups and entries.
             drawZoomLevelEffects(guiGraphics, ColorHelper.WHITE);
-            if (!isDummy)
-            {
-                drawEntries(guiGraphics, player);
-            }
+            drawEntries(guiGraphics, player);
             drawElytraSpeed(guiGraphics);
 
             if (BritishWeather.getConfig().shouldShowKeyHelper() && currentScreen == null)
