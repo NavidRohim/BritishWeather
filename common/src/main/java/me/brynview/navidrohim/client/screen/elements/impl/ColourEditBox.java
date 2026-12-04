@@ -1,9 +1,13 @@
 package me.brynview.navidrohim.client.screen.elements.impl;
 
+import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.screen.elements.AbstractIntegerEditBox;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
 
 public class ColourEditBox extends AbstractIntegerEditBox

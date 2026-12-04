@@ -2,14 +2,51 @@ package me.brynview.navidrohim.client.hud.compass.entry.impl;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec2;
 
+import javax.swing.text.html.Option;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class EntrySettings
 {
-    public static final float DEFAULT_ROT = -1.5F;
+    public static class OptionWrapper<T>
+    {
+        private T value;
+        private final Component optionDescription;
+        private final Component optionDisplayName;
 
+        public OptionWrapper(T value, String optionName)
+        {
+            this.value = value;
+            this.optionDescription = Component.translatable("br.pin_options." + optionName + ".description");
+            this.optionDisplayName = Component.translatable("br.pin_options." + optionName + ".name");
+        }
+
+        public T getValue()
+        {
+            return value;
+        }
+
+        public void setValue(T value)
+        {
+            this.value = value;
+        }
+
+        public Component getOptionDescription()
+        {
+            return optionDescription;
+        }
+
+        public Component getOptionDisplayName()
+        {
+            return optionDisplayName;
+        }
+    }
+
+    public static final float DEFAULT_ROT = -1.5F;
     public static final boolean SHOW_SHADOWS_DEFAULT = false;
     public static final boolean PERSISTENT_DEFAULT = true;
     public static final boolean SHOW_BACKGROUND_DEFAULT = true;
@@ -34,13 +71,13 @@ public class EntrySettings
 
     private EntrySettings(boolean persistent, boolean showBackground, boolean disappearWhenOOB, boolean showDistance, boolean showShadow, boolean onlyInSearchScreen, boolean shouldSnapToAxis, Vec2 axis)
     {
-        this.isPersistent = persistent;
-        this.showBackground = showBackground;
-        this.disappearWhenOOB = disappearWhenOOB;
-        this.showDistance = showDistance;
-        this.showShadow = showShadow;
-        this.onlyInSearchScreen = onlyInSearchScreen;
-        this.shouldSnapToAxis = shouldSnapToAxis;
+        this.isPersistent.setValue(persistent);
+        this.showBackground.setValue(showBackground);
+        this.disappearWhenOOB.setValue(disappearWhenOOB);
+        this.showDistance.setValue(showDistance);
+        this.showShadow.setValue(showShadow);
+        this.onlyInSearchScreen.setValue(onlyInSearchScreen);
+        this.shouldSnapToAxis.setValue(shouldSnapToAxis);
         this.axis = axis;
     }
 
@@ -48,78 +85,80 @@ public class EntrySettings
     {
     }
 
-    private boolean isPersistent = PERSISTENT_DEFAULT;
-    private boolean showBackground = SHOW_BACKGROUND_DEFAULT;
-    private boolean disappearWhenOOB = SHOULD_DISAPPEAR_OOB;
-    private boolean showDistance = SHOW_DISTANCE_DEFAULT;
-    private boolean showShadow = SHOW_SHADOWS_DEFAULT;
-    private boolean onlyInSearchScreen = ONLY_SHOW_IN_PIN_SEARCH;
-    private boolean shouldSnapToAxis = SHOULD_SNAP_TO_AXIS;
+    private final OptionWrapper<Boolean> isPersistent = new OptionWrapper<>(PERSISTENT_DEFAULT, "persistent");
+    private final OptionWrapper<Boolean> showBackground = new OptionWrapper<>(SHOW_BACKGROUND_DEFAULT, "show_background");
+    private final OptionWrapper<Boolean> disappearWhenOOB = new OptionWrapper<>(SHOULD_DISAPPEAR_OOB, "disappear_when_oob");
+    private final OptionWrapper<Boolean> showDistance = new OptionWrapper<>(SHOW_DISTANCE_DEFAULT, "show_info");
+    private final OptionWrapper<Boolean> showShadow = new OptionWrapper<>(SHOW_SHADOWS_DEFAULT, "show_shadow");
+    private final OptionWrapper<Boolean> onlyInSearchScreen = new OptionWrapper<>(ONLY_SHOW_IN_PIN_SEARCH, "only_in_search_screen");
+    private final OptionWrapper<Boolean> shouldSnapToAxis = new OptionWrapper<>(SHOULD_SNAP_TO_AXIS, "should_snap_to_axis");
     private Vec2 axis = DEFAULT_AXIS;
+
+    private final List<OptionWrapper<Boolean>> OPTIONS = List.of(isPersistent, showBackground, disappearWhenOOB, showDistance, showShadow, onlyInSearchScreen, shouldSnapToAxis);
 
     public boolean isPersistent()
     {
-        return isPersistent;
+        return isPersistent.getValue();
     }
 
     public EntrySettings setPersistent(boolean persistent)
     {
-        isPersistent = persistent;
+        isPersistent.setValue(persistent);
         return this;
     }
 
     public boolean shouldShowBackground()
     {
-        return showBackground;
+        return showBackground.getValue();
     }
 
     public EntrySettings setShowBackground(boolean showBackground)
     {
-        this.showBackground = showBackground;
+        this.showBackground.setValue(showBackground);
         return this;
     }
 
     public boolean shouldDisappearWhenOOB()
     {
-        return disappearWhenOOB;
+        return disappearWhenOOB.getValue();
     }
 
     public EntrySettings setDisappearWhenOOB(boolean disappearWhenOOB)
     {
-        this.disappearWhenOOB = disappearWhenOOB;
+        this.disappearWhenOOB.setValue(disappearWhenOOB);
         return this;
     }
 
     public boolean shouldShowDistance()
     {
-        return showDistance;
+        return showDistance.getValue();
     }
 
     public EntrySettings setShowDistance(boolean showDistance)
     {
-        this.showDistance = showDistance;
+        this.showDistance.setValue(showDistance);
         return this;
     }
 
     public boolean shouldShowShadow()
     {
-        return showShadow;
+        return showShadow.getValue();
     }
 
     public EntrySettings setShadow(boolean showShadow)
     {
-        this.showShadow = showShadow;
+        this.showShadow.setValue(showShadow);
         return this;
     }
 
     public Boolean shouldOnlyShowInSearchScreen()
     {
-        return onlyInSearchScreen;
+        return onlyInSearchScreen.getValue();
     }
 
     public EntrySettings setOnlyInSearchScreen(boolean onlyInSearchScreen)
     {
-        this.onlyInSearchScreen = onlyInSearchScreen;
+        this.onlyInSearchScreen.setValue(onlyInSearchScreen);
         return this;
     }
 
@@ -136,13 +175,35 @@ public class EntrySettings
 
     public boolean shouldSnapToAxis()
     {
-        return shouldSnapToAxis;
+        return shouldSnapToAxis.getValue();
     }
 
     public EntrySettings setShouldSnapToAxis(boolean shouldSnapToAxis)
     {
-        this.shouldSnapToAxis = shouldSnapToAxis;
+        this.shouldSnapToAxis.setValue(shouldSnapToAxis);
         return this;
+    }
+
+    public List<OptionWrapper<Boolean>> getOptions()
+    {
+        return OPTIONS;
+    }
+
+    public EntrySettings copy()
+    {
+        return new EntrySettings(isPersistent(), shouldShowBackground(), shouldDisappearWhenOOB(), shouldShowDistance(), shouldShowShadow(), shouldOnlyShowInSearchScreen(), shouldSnapToAxis(), axis);
+    }
+
+    public void setValues(EntrySettings settings)
+    {
+        this.setShowBackground(settings.shouldShowBackground());
+        this.setDisappearWhenOOB(settings.shouldDisappearWhenOOB());
+        this.setShowDistance(settings.shouldShowDistance());
+        this.setShadow(settings.shouldShowShadow());
+        this.setOnlyInSearchScreen(settings.shouldOnlyShowInSearchScreen());
+        this.setShouldSnapToAxis(settings.shouldSnapToAxis());
+        this.setYawAndTilt(settings.getYawAndTilt());
+        this.setPersistent(settings.isPersistent());
     }
 
     public static EntrySettings defaults()

@@ -30,6 +30,7 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
@@ -102,6 +103,7 @@ public class PinManageScreen extends Screen implements DummyPin
     private ColourEditBox rBox;
     private ColourEditBox gBox;
     private ColourEditBox bBox;
+    private LinearLayout masterLayout;
 
     private final @Nullable Runnable afterAction;
     PinEntry pin;
@@ -149,95 +151,47 @@ public class PinManageScreen extends Screen implements DummyPin
 
             marker = pin.getMarker();
         }
-        LinearLayout masterLayout = LinearLayout.horizontal().spacing(7);
-        LinearLayout colourLayout = LinearLayout.vertical().spacing(5);
-        GridLayout personalisationLayout = new GridLayout();
-        LinearLayout central = LinearLayout.vertical().spacing(5);
 
+        // Define layouts
+        masterLayout = LinearLayout.horizontal().spacing(7);
+        LinearLayout colourLayout = LinearLayout.vertical().spacing(5);
+        LinearLayout optionsLayout = LinearLayout.vertical().spacing(5);
+
+        // Define general element, that aren't part of any layout.
         this.markerBox = new EditBox(mc.font, CommonComponents.EMPTY);
         markerBox.setValue(marker);
 
+        Button settings = Button.builder(Component.literal("Settings"), (a) -> GeneralUtils.setScreenAndShowNoFlicker(new SettingsScreen(CommonComponents.EMPTY, getEntrySettings(), this, pinColour(), pinMarker()))).build();
+        Button timeSettings = Button.builder(Component.literal("Timeout"), (a) -> {}).build();
+
+        // Colour elements
         this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, red, "Red..", ColorHelper.RED);
         this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, green, "Green..", ColorHelper.GREEN);
         this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, blue, "Blue..", ColorHelper.BLUE);
-
         SpriteIconButton colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/dropper"), 12, 12)
                 .bounds(0, 0, 20, 20)
                 .tooltip(colourDropperTooltip)
                 .build();
 
-        Button enterButton = Button.builder(CommonComponents.GUI_DONE, (_) -> enterSelection()).build();
-
-        // Define main layout elements
-        this.integerEditBox = new IntegerEditBox(mc.font, CommonComponents.EMPTY);
-
-        SpriteIconButton selectFromCalenderButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> {
-            this.saveState();
-            minecraft.setScreenAndShow(new DatePicker(this, this::calenderCallback));
-        }, true)
-                .bounds(0, 0, 20, 20)
-                .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/calendar"), 12, 12)
-                .tooltip(calendarRealTime)
-                .build();
-        selectFromCalenderButton.active = timeMethod == TimeKeeper.TimeMethods.REALTIME;
-
-        CycleButton<TimeUnit> timeUnitCycleButton = CycleButton.builder((timeUnit -> Component.literal(timeUnit.name().toLowerCase())), selectedTimeUnit)
-                .withValues(TimeUnit.values())
-                .create(Component.literal("Unit"), (_, newTimeUnit) -> this.selectedTimeUnit = newTimeUnit);
-
-        CycleButton<TimeKeeper.TimeMethods> methodsCycleButton = CycleButton.builder(tu -> Component.literal(tu.getDisplayName()), timeMethod)
-                .withValues(TimeKeeper.TimeMethods.values())
-                .withTooltip(TimeKeeper.TimeMethods::getDescription)
-                .create(Component.literal("Count in"), (_, newTimeMethod) ->
-                {
-                    timeMethod = newTimeMethod;
-                    selectFromCalenderButton.active = newTimeMethod == TimeKeeper.TimeMethods.REALTIME;
-                });
-
-        StyledCheckbox showBg = StyledCheckbox.buildCheckbox((b) -> settings.setShowBackground(b.isChecked), showBackgroundSelected, showBackgroundSelected, settings.shouldShowBackground());
-        StyledCheckbox isPersistentCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setPersistent(b.isChecked), selectedPersistent, unselectedPersistent, settings.isPersistent());
-        StyledCheckbox shouldShowDistCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setShowDistance(b.isChecked), shouldShowDistSelected, shouldShowDistSelected, settings.shouldShowDistance());
-        StyledCheckbox shouldDisappearWhenOOB = StyledCheckbox.buildCheckbox((b) -> settings.setDisappearWhenOOB(b.isChecked), shouldDisappearWhenOOBTooltipSelected, shouldDisappearWhenOOBTooltipUnselected, settings.shouldDisappearWhenOOB());
-        StyledCheckbox shouldShowShadow = StyledCheckbox.buildCheckbox((b) -> settings.setShadow(b.isChecked), showShadowSelected, showShadowSelected, settings.shouldShowShadow());
-        StyledCheckbox onlyShowInSearch = StyledCheckbox.buildCheckbox((b) -> settings.setOnlyInSearchScreen(b.isChecked), onlyShowInSearchScreenSelected, onlyShowInSearchScreenSelected, settings.shouldOnlyShowInSearchScreen());
-        StyledCheckbox shouldSnapToAxisCheckbox = StyledCheckbox.buildCheckbox((b) -> settings.setShouldSnapToAxis(b.isChecked), shouldSnapToAxisSelected, shouldSnapToAxisSelected, settings.shouldSnapToAxis());
-
-        if (!isEditing) {
-            personalisationLayout.addChild(isPersistentCheckbox, 0, 1, d -> d.padding(2));
-        }
-        personalisationLayout.addChild(shouldShowDistCheckbox, 1, 1, d -> d.padding(2));
-        personalisationLayout.addChild(shouldDisappearWhenOOB, 2, 1, d -> d.padding(2));
-        personalisationLayout.addChild(showBg, 3, 1, d -> d.padding(2));
-        personalisationLayout.addChild(shouldShowShadow, 4, 1, d -> d.padding(2));
-        personalisationLayout.addChild(onlyShowInSearch, 5, 1, d -> d.padding(2));
-        personalisationLayout.addChild(shouldSnapToAxisCheckbox, 0, 0, d -> d.padding(2));
-
-
+        // Add children to layouts
         colourLayout.addChild(this.rBox);
         colourLayout.addChild(this.gBox);
         colourLayout.addChild(this.bBox);
         colourLayout.addChild(colourDropperButton);
 
-        central.addChild(this.markerBox);
-        if (!isEditing)
-        {
-            colourLayout.addChild(selectFromCalenderButton);
-            central.addChild(integerEditBox);
-            central.addChild(timeUnitCycleButton);
-            central.addChild(methodsCycleButton);
-        }
-        central.addChild(enterButton);
+        optionsLayout.addChild(markerBox);
+        optionsLayout.addChild(settings);
+        optionsLayout.addChild(timeSettings);
 
-        masterLayout.addChild(personalisationLayout);
-        masterLayout.addChild(central);
+        masterLayout.addChild(optionsLayout);
         masterLayout.addChild(colourLayout);
 
-        // Position elements within main layout and render
-
+        // Arranging and rendering
         masterLayout.arrangeElements();
-        FrameLayout.centerInRectangle(masterLayout, 0, height / 4, width, mc.getWindow().getGuiScaledHeight() / 4);
+        FrameLayout.centerInRectangle(masterLayout, this.getRectangle());
         masterLayout.visitWidgets(this::addRenderableWidget);
+
     }
 
     private void calenderCallback(ZonedDateTime zonedDateTime, Instant instant, Long aLong, Component component)
@@ -327,6 +281,8 @@ public class PinManageScreen extends Screen implements DummyPin
         {
             super.extractBackground(graphics);
             DummyPin.super.renderDummy(graphics);
+
+            graphics.outline(masterLayout.getX() - 20, masterLayout.getY() - 20, masterLayout.getWidth() + 40, masterLayout.getHeight() + 40, ColorHelper.WHITE);
         }
     }
 
@@ -427,6 +383,12 @@ public class PinManageScreen extends Screen implements DummyPin
     public int pinColour()
     {
         return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
+    }
+
+    @Override
+    public int getY()
+    {
+        return this.masterLayout.getY() / 2;
     }
 
     @Override

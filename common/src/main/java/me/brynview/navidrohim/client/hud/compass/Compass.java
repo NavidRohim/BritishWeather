@@ -267,7 +267,7 @@ public class Compass
     private static final FormattedCharSequence EAST = GeneralUtils.getFormattedChar('E');
     private static final FormattedCharSequence WEST = GeneralUtils.getFormattedChar('W');
 
-    public void draw(GuiGraphicsExtractor guiGraphics, int compassWidth, int x, int y, boolean forcePinView)
+    public void draw(GuiGraphicsExtractor guiGraphics, int compassWidth, int x, int y, boolean forcePinView, boolean showHeading)
     {
         final LocalPlayer player = mc.player;
         Screen currentScreen = mc.gui.screen();
@@ -311,7 +311,10 @@ public class Compass
             drawCardinal(guiGraphics, 270, EAST);
 
             // Render current heading in degrees if config allows
-            drawHeading(guiGraphics);
+            if (showHeading)
+            {
+                drawHeading(guiGraphics);
+            }
 
             // Rendering normal compass now, so set to false so stop tick isn't sent multiple times
             shouldStartTick = true;

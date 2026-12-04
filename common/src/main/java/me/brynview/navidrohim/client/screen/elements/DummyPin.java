@@ -17,6 +17,8 @@ public interface DummyPin
 
     int pinColour();
 
+    int getY();
+
     String pinMarker();
 
     default void renderDummy(GuiGraphicsExtractor guiGraphicsExtractor)
@@ -30,8 +32,9 @@ public interface DummyPin
         Compass compass = Compass.getInstance();
 
         int scaledWidth = mc.getWindow().getGuiScaledWidth();
+
         int cw = (int) (((float) BritishWeather.getConfig().getCompassSize() / 100f) * (float) scaledWidth);
-        compass.draw(guiGraphicsExtractor, cw, scaledWidth / 2, 20, false);
+        compass.draw(guiGraphicsExtractor, cw, scaledWidth / 2, getY(), false, false);
 
         int entryDummyX = compass.context.centerX;
         int colour = pinColour();

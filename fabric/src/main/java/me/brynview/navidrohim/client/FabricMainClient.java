@@ -61,7 +61,7 @@ public class FabricMainClient implements ClientModInitializer
 
             if (mc.gui.screen() == null)
             {
-                Compass.getInstance().draw(gpu, cw, cx, cy, false);
+                Compass.getInstance().draw(gpu, cw, cx, cy, false, true);
             }
         };
     }
