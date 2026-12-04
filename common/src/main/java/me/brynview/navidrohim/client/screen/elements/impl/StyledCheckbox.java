@@ -72,15 +72,15 @@ public class StyledCheckbox extends AbstractJMWSButton
         guiGraphicsExtractor.text(Minecraft.getInstance().font, this.getMessage(), this.getX() + this.width + 3, this.getY() + 2, 0xFFFFFFFF);
     }
 
-    public static StyledCheckbox buildCheckbox(OnCheckboxPress onPress, Tooltip checkedTooltip, Tooltip uncheckedTooltip, boolean defaultState) {
-        StyledCheckbox box = new StyledCheckbox(0, 0, 15, 15, CommonComponents.EMPTY, onPress, Button.DEFAULT_NARRATION, checkedTooltip, uncheckedTooltip);
+    public static StyledCheckbox buildCheckbox(OnCheckboxPress onPress, Tooltip checkedTooltip, Component message, boolean defaultState) {
+        StyledCheckbox box = new StyledCheckbox(0, 0, 15, 15, message, onPress, Button.DEFAULT_NARRATION, checkedTooltip, checkedTooltip);
 
         if (defaultState)
         {
             box.check();
             box.setTooltip(checkedTooltip);
         } else {
-            box.setTooltip(uncheckedTooltip);
+            box.setTooltip(checkedTooltip);
         }
 
         return box;

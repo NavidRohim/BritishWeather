@@ -17,7 +17,6 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.TimedPin;
 import me.brynview.navidrohim.client.hud.compass.entry.TimeKeeper;
 import me.brynview.navidrohim.client.screen.elements.DummyPin;
-import me.brynview.navidrohim.client.screen.elements.impl.StyledCheckbox;
 import me.brynview.navidrohim.client.screen.elements.impl.ColourEditBox;
 import me.brynview.navidrohim.client.screen.elements.AbstractIntegerEditBox;
 import me.brynview.navidrohim.util.ColorHelper;
@@ -25,12 +24,11 @@ import me.brynview.navidrohim.util.GeneralUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.FrameLayout;
-import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,6 +48,8 @@ import java.util.concurrent.TimeUnit;
 
 public class PinManageScreen extends Screen implements DummyPin
 {
+    public static final Identifier PANEL = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "containers/panel");
+    public static final int PANEL_PADDING = 20;
 
     private final static ImmutableMap<String, Vec3> easterEggPositions = ImmutableMap.of(
             "Spyglass Point", new Vec3(50.71108, 60, 1.89721),
@@ -67,8 +67,10 @@ public class PinManageScreen extends Screen implements DummyPin
     protected int frameCounter = 0;
     protected final Minecraft mc;
 
+    private static final int SQUARE_WH = 20;
     private static final int PICKER_BG = ColorHelper.rgb(110, 110, 110, 255);
-    private static final int PICKER_GLASS_SIZE = 18;
+    private static final int SEPERATOR_COLOUR = ColorHelper.rgb(185, 185, 185, 170);
+    private static final int PICKER_GLASS_SIZE = SQUARE_WH;
     private static final int PICKER_GLASS_OFFSET = 22;
     private static final int PICKER_COLOUR_SPACING = 4;
 
@@ -76,15 +78,6 @@ public class PinManageScreen extends Screen implements DummyPin
     private static final Component title = Component.literal("Pin manager");
 
     private static final Tooltip colourDropperTooltip = Tooltip.create(Component.translatable("br.pin_creation_screen.colour_picker.tooltip"));
-    private static final Tooltip shouldShowDistSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_show_dist.selected.tooltip"));
-    private static final Tooltip shouldDisappearWhenOOBTooltipSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_disappear_oob.selected.tooltip"));
-    private static final Tooltip shouldDisappearWhenOOBTooltipUnselected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_disappear_oob.unselected.tooltip"));
-    private static final Tooltip showBackgroundSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.show_background.tooltip"));
-    private static final Tooltip showShadowSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.show_shadow.tooltip"));
-    private static final Tooltip selectedPersistent = Tooltip.create(Component.translatable("br.pin_creation_screen.persistent_checkbox.selected.tooltip"));
-    private static final Tooltip unselectedPersistent = Tooltip.create(Component.translatable("br.pin_creation_screen.persistent_checkbox.unselected.tooltip"));
-    private static final Tooltip onlyShowInSearchScreenSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.only_show_in_search_screen.selected.tooltip"));
-    private static final Tooltip shouldSnapToAxisSelected = Tooltip.create(Component.translatable("br.pin_creation_screen.should_snap_to_axis.selected.tooltip"));
     private static final Tooltip calendarRealTime = Tooltip.create(Component.translatable("br.pin_creation_screen.calendar"));
 
     private int pickerColour = 255;
@@ -104,6 +97,8 @@ public class PinManageScreen extends Screen implements DummyPin
     private ColourEditBox gBox;
     private ColourEditBox bBox;
     private LinearLayout masterLayout;
+    private LinearLayout optionsLayout;
+    private SpriteIconButton colourDropperButton;
 
     private final @Nullable Runnable afterAction;
     PinEntry pin;
@@ -153,27 +148,53 @@ public class PinManageScreen extends Screen implements DummyPin
         }
 
         // Define layouts
-        masterLayout = LinearLayout.horizontal().spacing(7);
+        masterLayout = LinearLayout.horizontal().spacing(18);
+        optionsLayout = LinearLayout.vertical().spacing(5);
+
+        LinearLayout timerLayout = LinearLayout.vertical().spacing(5);
         LinearLayout colourLayout = LinearLayout.vertical().spacing(5);
-        LinearLayout optionsLayout = LinearLayout.vertical().spacing(5);
 
         // Define general element, that aren't part of any layout.
         this.markerBox = new EditBox(mc.font, CommonComponents.EMPTY);
         markerBox.setValue(marker);
 
-        Button settings = Button.builder(Component.literal("Settings"), (a) -> GeneralUtils.setScreenAndShowNoFlicker(new SettingsScreen(CommonComponents.EMPTY, getEntrySettings(), this, pinColour(), pinMarker()))).build();
-        Button timeSettings = Button.builder(Component.literal("Timeout"), (a) -> {}).build();
+        Button settings = Button.builder(Component.literal("Settings"), (_) -> GeneralUtils.setScreenAndShowNoFlicker(new PinSettingsScreen(CommonComponents.EMPTY, getEntrySettings(), this, pinColour(), pinMarker()))).build();
+        Button doneButton = Button.builder(CommonComponents.GUI_CONTINUE, (_) -> this.enterSelection()).build();
 
         // Colour elements
         this.rBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, red, "Red..", ColorHelper.RED);
         this.gBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, green, "Green..", ColorHelper.GREEN);
         this.bBox = new ColourEditBox(mc.font, CommonComponents.EMPTY, 255, blue, "Blue..", ColorHelper.BLUE);
-        SpriteIconButton colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
+        this.colourDropperButton = SpriteIconButton.builder(Component.literal("Eyedropper"), (_) -> this.toggleDropper(), true)
                 .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/dropper"), 12, 12)
-                .bounds(0, 0, 20, 20)
+                .bounds(0, 0, SQUARE_WH, SQUARE_WH)
                 .tooltip(colourDropperTooltip)
                 .build();
 
+        this.integerEditBox = new IntegerEditBox(mc.font, CommonComponents.EMPTY);
+        this.integerEditBox.setWidth(125);
+
+        SpriteIconButton selectFromCalenderButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> {
+                    this.saveState();
+                    minecraft.setScreenAndShow(new DatePicker(this, this::calenderCallback));
+                }, true)
+                .sprite(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "icon/calendar"), 12, 12)
+                .tooltip(calendarRealTime)
+                .build();
+        selectFromCalenderButton.active = timeMethod == TimeKeeper.TimeMethods.REALTIME;
+
+        CycleButton<TimeUnit> timeUnitCycleButton = CycleButton.builder((timeUnit -> Component.literal(timeUnit.name().toLowerCase())), selectedTimeUnit)
+                .withValues(TimeUnit.values())
+                .create(Component.literal("Unit"), (_, newTimeUnit) -> this.selectedTimeUnit = newTimeUnit);
+
+        CycleButton<TimeKeeper.TimeMethods> methodsCycleButton = CycleButton.builder(tu -> Component.literal(tu.getDisplayName()), timeMethod)
+                .withValues(TimeKeeper.TimeMethods.values())
+                .withTooltip(TimeKeeper.TimeMethods::getDescription)
+                .create(Component.literal("Count in"), (_, newTimeMethod) ->
+                {
+                    timeMethod = newTimeMethod;
+                    selectFromCalenderButton.active = newTimeMethod == TimeKeeper.TimeMethods.REALTIME;
+                });
         // Add children to layouts
         colourLayout.addChild(this.rBox);
         colourLayout.addChild(this.gBox);
@@ -182,15 +203,23 @@ public class PinManageScreen extends Screen implements DummyPin
 
         optionsLayout.addChild(markerBox);
         optionsLayout.addChild(settings);
-        optionsLayout.addChild(timeSettings);
+        optionsLayout.addChild(doneButton);
 
+        timerLayout.addChild(timeUnitCycleButton);
+        timerLayout.addChild(methodsCycleButton);
+        timerLayout.addChild(integerEditBox);
+
+        masterLayout.addChild(timerLayout);
         masterLayout.addChild(optionsLayout);
         masterLayout.addChild(colourLayout);
-
         // Arranging and rendering
+
         masterLayout.arrangeElements();
         FrameLayout.centerInRectangle(masterLayout, this.getRectangle());
         masterLayout.visitWidgets(this::addRenderableWidget);
+
+        selectFromCalenderButton.setRectangle(SQUARE_WH, SQUARE_WH, integerEditBox.getRight() + 5, integerEditBox.getY());
+        this.addRenderableWidget(selectFromCalenderButton);
 
     }
 
@@ -203,7 +232,6 @@ public class PinManageScreen extends Screen implements DummyPin
 
     private void create()
     {
-
         long expiryTime = this.integerEditBox.getLongValue();
         Vec3 finalPos = easterEggPositions.getOrDefault(pinMarker(), pinPosition);
 
@@ -280,9 +308,26 @@ public class PinManageScreen extends Screen implements DummyPin
         if (!isSelectingColour)
         {
             super.extractBackground(graphics);
-            DummyPin.super.renderDummy(graphics);
 
-            graphics.outline(masterLayout.getX() - 20, masterLayout.getY() - 20, masterLayout.getWidth() + 40, masterLayout.getHeight() + 40, ColorHelper.WHITE);
+            graphics.outline(masterLayout.getX() - PANEL_PADDING, masterLayout.getY() - PANEL_PADDING, masterLayout.getWidth() + PANEL_PADDING * 2, masterLayout.getHeight() + PANEL_PADDING * 2, ColorHelper.WHITE);
+            graphics.blitSprite(
+                    GuiPipeline.OPAQUE_TEXTURED_BACKGROUND,
+                    PANEL,
+                    masterLayout.getX() - PANEL_PADDING,
+                    masterLayout.getY() - PANEL_PADDING,
+                    masterLayout.getWidth() + PANEL_PADDING * 2,
+                    masterLayout.getHeight() + PANEL_PADDING * 2
+            );
+
+            graphics.verticalLine(optionsLayout.getRectangle().right() + 9, masterLayout.getRectangle().top(), masterLayout.getRectangle().bottom(), SEPERATOR_COLOUR);
+            graphics.verticalLine(optionsLayout.getRectangle().left() - 9, masterLayout.getRectangle().top(), masterLayout.getRectangle().bottom(), SEPERATOR_COLOUR);
+
+            int colourPreviewX = colourDropperButton.getRight() + 8;
+            int colourPreviewY = colourDropperButton.getY();
+
+            graphics.fill(colourPreviewX, colourPreviewY, colourPreviewX + SQUARE_WH, colourPreviewY + SQUARE_WH, pinColour());
+            graphics.outline(colourPreviewX, colourPreviewY, SQUARE_WH, SQUARE_WH, ColorHelper.BLACK);
+            DummyPin.super.renderDummy(graphics, false, masterLayout.getRectangle().top() - (20 + 3), pinColour(), settings, pinMarker());
         }
     }
 
@@ -326,8 +371,9 @@ public class PinManageScreen extends Screen implements DummyPin
 
     private void renderColourDropper(GuiGraphicsExtractor guiGraphicsExtractor)
     {
+
         frameCounter++;
-        guiGraphicsExtractor.centeredText(font, pressAnyToExit, width / 2, 25, ColorHelper.WHITE);
+        guiGraphicsExtractor.centeredText(font, pressAnyToExit, width / 2, 45, ColorHelper.WHITE);
         int mX = guiGraphicsExtractor.mouseX();
         int mY = guiGraphicsExtractor.mouseY();
 
@@ -359,6 +405,8 @@ public class PinManageScreen extends Screen implements DummyPin
         guiGraphicsExtractor.fill(mXOutline, mYOutline, mXOutline + PICKER_GLASS_SIZE, mYOutline + PICKER_GLASS_SIZE, PICKER_BG);
         guiGraphicsExtractor.outline(mXOutline, mYOutline, PICKER_GLASS_SIZE, PICKER_GLASS_SIZE, ColorHelper.WHITE);
         guiGraphicsExtractor.fill(mXOutline + PICKER_COLOUR_SPACING, mYOutline + PICKER_COLOUR_SPACING, mXOutline + (PICKER_GLASS_SIZE - PICKER_COLOUR_SPACING), mYOutline + (PICKER_GLASS_SIZE - PICKER_COLOUR_SPACING), pickerColour);
+
+        DummyPin.super.renderDummy(guiGraphicsExtractor, true, 25, pickerColour, settings, pinMarker());
     }
 
     private void readPixel(GpuBuffer pixelBuffer)
@@ -373,25 +421,16 @@ public class PinManageScreen extends Screen implements DummyPin
         }
     }
 
-    @Override
     public EntrySettings getEntrySettings()
     {
         return settings;
     }
 
-    @Override
     public int pinColour()
     {
         return ColorHelper.rgb(rBox.getIntValue(), gBox.getIntValue(), bBox.getIntValue(), 255);
     }
 
-    @Override
-    public int getY()
-    {
-        return this.masterLayout.getY() / 2;
-    }
-
-    @Override
     public String pinMarker()
     {
         return this.markerBox.getValue();

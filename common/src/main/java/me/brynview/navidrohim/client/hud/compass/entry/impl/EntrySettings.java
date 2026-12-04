@@ -2,10 +2,12 @@ package me.brynview.navidrohim.client.hud.compass.entry.impl;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec2;
 
 import javax.swing.text.html.Option;
+import javax.tools.Tool;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -15,13 +17,13 @@ public class EntrySettings
     public static class OptionWrapper<T>
     {
         private T value;
-        private final Component optionDescription;
+        private final Tooltip optionDescription;
         private final Component optionDisplayName;
 
         public OptionWrapper(T value, String optionName)
         {
             this.value = value;
-            this.optionDescription = Component.translatable("br.pin_options." + optionName + ".description");
+            this.optionDescription = Tooltip.create(Component.translatable("br.pin_options." + optionName + ".description"));
             this.optionDisplayName = Component.translatable("br.pin_options." + optionName + ".name");
         }
 
@@ -35,7 +37,7 @@ public class EntrySettings
             this.value = value;
         }
 
-        public Component getOptionDescription()
+        public Tooltip getOptionDescription()
         {
             return optionDescription;
         }

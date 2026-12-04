@@ -3,27 +3,34 @@ package me.brynview.navidrohim.client.screen;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.screen.elements.DummyPin;
+import me.brynview.navidrohim.client.screen.elements.impl.StyledCheckbox;
 import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.FurnaceMenu;
+import net.minecraft.world.level.block.FurnaceBlock;
 
-import java.awt.*;
 import java.util.List;
 
-public class SettingsScreen extends Screen implements DummyPin
+import static me.brynview.navidrohim.client.screen.PinManageScreen.PANEL;
+import static me.brynview.navidrohim.client.screen.PinManageScreen.PANEL_PADDING;
+
+public class PinSettingsScreen extends Screen implements DummyPin
 {
-    private static final int OPTIONS_PER_COLUMN = 8;
+    private static final int OPTIONS_PER_COLUMN = 6;
 
     private final int currentColour;
     private final String marker;
@@ -32,7 +39,7 @@ public class SettingsScreen extends Screen implements DummyPin
     private final EntrySettings originalEntrySettings;
     private LinearLayout master;
 
-    public SettingsScreen(Component title, EntrySettings settings, Screen parent, int currentColour, String marker)
+    public PinSettingsScreen(Component title, EntrySettings settings, Screen parent, int currentColour, String marker)
     {
         super(title);
         this.settings = settings;
@@ -54,11 +61,13 @@ public class SettingsScreen extends Screen implements DummyPin
         {
             EntrySettings.OptionWrapper<Boolean> optionWrapper = optionWrapperList.get(i);
             Constants.LOG.info(optionWrapper.getValue().toString());
-            Checkbox cbTest = Checkbox.builder(optionWrapper.getOptionDisplayName(), minecraft.font)
+            Checkbox cbTest = Checkbox.builder(optionWrapper.getOptionDisplayName(), font)
+                    .onValueChange((_, v) -> optionWrapper.setValue(v))
+                    .tooltip(optionWrapper.getOptionDescription())
                     .selected(optionWrapper.getValue())
-                    .onValueChange((_, b) -> optionWrapper.setValue(b))
-                    .tooltip(Tooltip.create(optionWrapper.getOptionDescription()))
                     .build();
+
+            //Checkbox cbTest = StyledCheckbox.buildCheckbox((a) -> optionWrapper.setValue(a.isChecked), optionWrapper.getOptionDescription(), optionWrapper.getOptionDisplayName(), optionWrapper.getValue());
             optionsGrid.addChild(cbTest, i % OPTIONS_PER_COLUMN, i / OPTIONS_PER_COLUMN);
         }
 
@@ -82,7 +91,7 @@ public class SettingsScreen extends Screen implements DummyPin
         menuLayout.addChild(cancelButton);
 
         master.addChild(optionsGrid);
-        master.addChild(menuLayout);
+        master.addChild(menuLayout, LayoutSettings::alignHorizontallyCenter);
 
         master.arrangeElements();
         FrameLayout.centerInRectangle(master, this.getRectangle());
@@ -99,33 +108,16 @@ public class SettingsScreen extends Screen implements DummyPin
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics)
     {
-        DummyPin.super.renderDummy(graphics);
+        DummyPin.super.renderDummy(graphics, true, (master.getY() - 20) / 2, currentColour, settings, marker);
 
-        graphics.outline(master.getX() - 20, master.getY() - 20, master.getWidth() + 40, master.getHeight() + 40, ColorHelper.WHITE);
+        graphics.blitSprite(
+                GuiPipeline.OPAQUE_TEXTURED_BACKGROUND,
+                PANEL,
+                master.getX() - PANEL_PADDING,
+                master.getY() - PANEL_PADDING,
+                master.getWidth() + PANEL_PADDING * 2,
+                master.getHeight() + PANEL_PADDING * 2
+        );
         super.extractRenderState(graphics);
-    }
-
-    @Override
-    public EntrySettings getEntrySettings()
-    {
-        return settings;
-    }
-
-    @Override
-    public int pinColour()
-    {
-        return currentColour;
-    }
-
-    @Override
-    public int getY()
-    {
-        return master.getY() / 2;
-    }
-
-    @Override
-    public String pinMarker()
-    {
-        return marker;
     }
 }
