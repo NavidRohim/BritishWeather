@@ -57,6 +57,12 @@ public abstract class AbstractEntryGroup<T extends AbstractEntry> implements Tic
     }
 
     @Override
+    public void tick(@NotNull LocalPlayer player)
+    {
+        getEntries().forEach(entry -> entry.tick(player));
+    }
+
+    @Override
     public String getLevel()
     {
         return level;
