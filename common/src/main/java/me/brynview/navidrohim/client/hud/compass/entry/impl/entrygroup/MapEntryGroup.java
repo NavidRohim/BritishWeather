@@ -112,7 +112,7 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
         public void tick(@NotNull LocalPlayer player)
         {
             super.tick(player);
-            if ((int) player.getX() == (int) position.x && (int) player.getZ() == (int) position.z)
+            if ((int) player.getX() == (int) position.x && (int) player.getZ() == (int) position.z && isValid)
             {
                 isValid = false;
                 mapItem.set(ClientCommon.HAS_REACHED, true);
