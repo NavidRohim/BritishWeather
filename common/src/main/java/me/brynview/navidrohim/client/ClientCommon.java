@@ -1,5 +1,6 @@
 package me.brynview.navidrohim.client;
 
+import com.mojang.serialization.Codec;
 import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.EntryManager;
@@ -13,6 +14,10 @@ import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.TimedPin;
 import me.brynview.navidrohim.client.keybinds.KeyHandler;
 import me.brynview.navidrohim.platform.Services;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
@@ -25,6 +30,11 @@ public class ClientCommon
     public static Compass compass;
 
     public static final SoundEvent SCROLL = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll"));
+    public static final DataComponentType<Boolean> HAS_REACHED = Registry.register(
+            BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "has_reached"),
+            DataComponentType.<Boolean>builder().persistent(Codec.BOOL).build()
+    );
 
     public static void init()
     {

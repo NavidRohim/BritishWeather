@@ -1,12 +1,16 @@
 package me.brynview.navidrohim.client.hud.compass.entry.impl.entrygroup;
 
 import me.brynview.navidrohim.Constants;
+import me.brynview.navidrohim.client.ClientCommon;
 import me.brynview.navidrohim.client.hud.compass.Compass;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.entry.AbstractEntryGroup;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.TrackedJourney;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.pins.PinEntry;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.renderers.EntryRenderer;
 import me.brynview.navidrohim.util.ColorHelper;
+import me.brynview.navidrohim.util.GeneralUtils;
 import me.brynview.navidrohim.util.MathHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -72,8 +76,10 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
 
         }
 
+        private final ItemStack mapItem;
         private final Identifier decoId;
         private final int mapId;
+        private boolean isValid = true;
 
         private final static EntrySettings settings = new EntrySettings()
                 .setShowBackground(false)
@@ -81,9 +87,10 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                 .setShadow(true)
                 .setPersistent(false);
 
-        public MapEntry(Vec3 position, Identifier mapDeco, int mapId)
+        public MapEntry(Vec3 position, Identifier mapDeco, int mapId, ItemStack mapItem)
         {
             super(position, Level.OVERWORLD.identifier().toString(), MARKER, ColorHelper.WHITE, settings);
+            this.mapItem = mapItem;
             this.decoId = mapDeco;
             this.renderer = new MapEntryRenderer(this);
             this.mapId = mapId;
@@ -100,6 +107,26 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
         {
             return " - #" + mapId;
         }
+
+        @Override
+        public void tick(@NotNull LocalPlayer player)
+        {
+            super.tick(player);
+            if ((int) player.getX() == (int) position.x && (int) player.getZ() == (int) position.z)
+            {
+                isValid = false;
+                mapItem.set(ClientCommon.HAS_REACHED, true);
+                MapEntryGroup.this.removeEntry(this);
+
+                Compass.addEntry(new PinEntry("Landmark #" + mapId, GeneralUtils.getDimensionFromPlayer(player), position, highlightColor, EntrySettings.builtin().setPersistent(false), TrackedJourney.empty()));
+            }
+        }
+
+        @Override
+        public boolean shouldRender()
+        {
+            return isValid;
+        }
     }
 
     /*
@@ -113,13 +140,13 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
         {
             try
             {
-                if (itemStack.getItem() instanceof MapItem) // Check if MapItem. This is the case for all maps. Normal maps, abandoned camp maps or explorer maps
+                if (itemStack.getItem() instanceof MapItem && !itemStack.getOrDefault(ClientCommon.HAS_REACHED, false)) // Check if MapItem. This is the case for all maps. Normal maps, abandoned camp maps or explorer maps
                 {
                     // Get the "decoration" as minecraft calls it. Which is the abandoned structure or POI.
                     MapDecorations.Entry saved = itemStack.get(DataComponents.MAP_DECORATIONS).decorations().get("+"); // What is this key?
                     int mapId = itemStack.get(DataComponents.MAP_ID).id();
 
-                    Vec3 pos = new Vec3(saved.x(), 0, saved.z());
+                    Vec3 pos = new Vec3(saved.x(), player.getY(), saved.z());
                     // Pure bodge dog shit I swear
                     MapItem.getSavedData(itemStack, player.level())
                             .getDecorations()
@@ -127,7 +154,7 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
                                     {
                                         if (saved.type().is(d.getSpriteLocation()))
                                         {
-                                            this.addEntry(new MapEntry(pos, d.getSpriteLocation(), mapId));
+                                            this.addEntry(new MapEntry(pos, d.getSpriteLocation(), mapId, itemStack));
                                         }
                                     }
                             );

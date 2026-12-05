@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 /*
@@ -20,13 +21,13 @@ Instead, the EntryGroup will tick which can dictate behaviour for the child entr
 public abstract class AbstractEntryGroup<T extends AbstractEntry> implements TickableAndExpirable
 {
     private final String level;
+    private final List<T> entries = new ArrayList<>();
+    private final List<T> pendingRemoved = new ArrayList<>();
 
     public AbstractEntryGroup(@Nullable ResourceKey<Level> level)
     {
         this.level = level != null ? level.identifier().toString() : "all";
     }
-
-    private final List<T> entries = new ArrayList<>();
 
     public List<T> getEntries()
     {
@@ -40,7 +41,7 @@ public abstract class AbstractEntryGroup<T extends AbstractEntry> implements Tic
 
     public void removeEntry(T entry)
     {
-        entries.remove(entry);
+        pendingRemoved.add(entry);
     }
 
     public void clearEntries()
@@ -59,7 +60,9 @@ public abstract class AbstractEntryGroup<T extends AbstractEntry> implements Tic
     @Override
     public void tick(@NotNull LocalPlayer player)
     {
+        pendingRemoved.clear();
         getEntries().forEach(entry -> entry.tick(player));
+        pendingRemoved.forEach(entries::remove);
     }
 
     @Override
