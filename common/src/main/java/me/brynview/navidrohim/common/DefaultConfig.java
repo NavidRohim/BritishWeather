@@ -1,7 +1,8 @@
 package me.brynview.navidrohim.common;
 
-import io.netty.util.Constant;
 import me.brynview.navidrohim.Constants;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
+import me.brynview.navidrohim.client.screen.pin.PinSearchScreen;
 import me.brynview.navidrohim.server.config.CommonConfig;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSource;
 
@@ -114,5 +115,17 @@ public class DefaultConfig implements CommonConfig
     public int getCompassY()
     {
         return Constants.DefaultConfigValues.compassY;
+    }
+
+    @Override
+    public EntrySettings getDefaultPinSettings()
+    {
+        return EntrySettings.ABSOLUTE_DEFAULTS;
+    }
+
+    @Override
+    public PinSearchScreen.SortingMethods getDefaultSortingMethod()
+    {
+        return PinSearchScreen.SortingMethods.ALPHABETIC;
     }
 }

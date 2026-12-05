@@ -39,7 +39,10 @@ public class NeoforgeMainClient
         {
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, (_, parent) -> NeoforgeClientConfigScreen.getModConfigScreenFactory(parent));
         }
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, (_, parent) -> NoConfigScreen.fromScreen(parent));
+        else
+        {
+            modContainer.registerExtensionPoint(IConfigScreenFactory.class, (_, parent) -> NoConfigScreen.fromScreen(parent));
+        }
 
         NeoforgeMainClient.PARTICLE_TYPES.register(eventBus);
         eventBus.register(ModClientEventBus.class);

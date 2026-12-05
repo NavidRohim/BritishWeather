@@ -1,6 +1,7 @@
 package me.brynview.navidrohim.common.config;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
@@ -50,4 +51,7 @@ public class NeoforgeConfigSerializableValues
     public static int compassSize = Constants.DefaultConfigValues.compassSize;
     @SerialEntry
     public static int compassY = Constants.DefaultConfigValues.compassY;
+
+    @SerialEntry
+    public static JsonObject defaultPinSettings = new JsonObject();
 }

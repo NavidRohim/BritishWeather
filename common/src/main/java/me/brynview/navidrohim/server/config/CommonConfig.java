@@ -1,5 +1,8 @@
 package me.brynview.navidrohim.server.config;
 
+import com.google.gson.JsonObject;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
+import me.brynview.navidrohim.client.screen.pin.PinSearchScreen;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSource;
 
 /*
@@ -40,4 +43,8 @@ public interface CommonConfig
     int getCompassSize();
 
     int getCompassY();
+
+    EntrySettings getDefaultPinSettings();
+
+    PinSearchScreen.SortingMethods getDefaultSortingMethod();
 }

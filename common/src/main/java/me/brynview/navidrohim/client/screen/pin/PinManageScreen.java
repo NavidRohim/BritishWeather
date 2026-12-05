@@ -137,7 +137,7 @@ public class PinManageScreen extends Screen implements DummyPin
         );
 
         afterAction = after;
-        settings = editablePin != null ? editablePin.getSettings() : EntrySettings.defaults().setYawAndTilt(player.getRotationVector());
+        settings = editablePin != null ? editablePin.getSettings() : EntrySettings.configuredDefaults().setYawAndTilt(player.getRotationVector());
     }
 
     @Override

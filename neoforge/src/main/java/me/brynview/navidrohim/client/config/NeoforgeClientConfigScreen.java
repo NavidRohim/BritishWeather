@@ -5,6 +5,7 @@ import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.*;
 import dev.isxander.yacl3.gui.controllers.string.IStringController;
 import dev.isxander.yacl3.impl.controller.AbstractControllerBuilderImpl;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.common.config.NeoforgeConfigSerializableValues;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSources;
 import net.minecraft.client.Minecraft;
@@ -58,6 +59,30 @@ public class NeoforgeClientConfigScreen
     public static Screen getModConfigScreenFactory(Screen parent)
     {
         Minecraft mc = Minecraft.getInstance();
+
+        EntrySettings pinSettings = EntrySettings.configuredDefaults();
+        var defaultPinOptions = EntrySettings.defaults().getOptions();
+        OptionGroup.Builder defaultPinValueCategory = OptionGroup.createBuilder()
+                .collapsed(true)
+                .name(Component.translatable("br.config.category.compass.pin_defaults"));
+
+        var pinOptions = pinSettings.getOptions();
+        for (int index = 0; index < pinOptions.size(); index++)
+        {
+            EntrySettings.OptionWrapper<Boolean> option = pinOptions.get(index);
+            defaultPinValueCategory.option(Option.<Boolean>createBuilder()
+                    .name(option.getOptionDisplayName())
+                    .description(OptionDescription.of(option.getOptionDescriptionComponent()))
+                    .binding(defaultPinOptions.get(index).getValue(),
+                            option::getValue,
+                            option::setValue)
+                    .controller(TickBoxControllerBuilder::create)
+                    .build()
+            );
+        }
+
+        OptionGroup category = defaultPinValueCategory.build();
+
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("br.config.title"))
                 .category(ConfigCategory.createBuilder()
@@ -163,9 +188,13 @@ public class NeoforgeClientConfigScreen
                                         .formatValue(val -> Component.literal(val + "px"))
                                         .max(mc.getWindow().getHeight()))
                                 .build())
+                        .group(category)
                         .build())
 
-                .save(() -> NeoforgeConfigSerializableValues.HANDLER.save()) // Save config to file everytime save button is pressed.
+                .save(() -> {
+                    NeoforgeConfigSerializableValues.defaultPinSettings = pinSettings.encodeForConfig();
+                    NeoforgeConfigSerializableValues.HANDLER.save();
+                })
                 .build()
                 .generateScreen(parent); // Go to ModMenu screen when finished*/
     }

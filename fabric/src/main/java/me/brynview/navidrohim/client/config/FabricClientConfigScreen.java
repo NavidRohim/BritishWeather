@@ -6,6 +6,8 @@ import dev.isxander.yacl3.gui.controllers.TickBoxController;
 import dev.isxander.yacl3.gui.controllers.string.IStringController;
 import dev.isxander.yacl3.gui.controllers.string.number.IntegerFieldController;
 import dev.isxander.yacl3.impl.controller.AbstractControllerBuilderImpl;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
+import me.brynview.navidrohim.client.screen.pin.PinSearchScreen;
 import me.brynview.navidrohim.common.config.FabricConfigSerializer;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSources;
 import net.minecraft.client.Minecraft;
@@ -19,11 +21,39 @@ Which of course, will crash the game
  */
 public class FabricClientConfigScreen
 {
+    private static final Component PIN_DEFAULTS_NAME = Component.translatable("br.config.category.compass.pin_defaults");
     public static Screen getConfigScreen(Screen parent)
     {
         // I always hate how configs are set up. It works great, but looks so ugly here.
         // Also, does Component.translatable() have to be called every time, for every key, every time the config screen is rendered? Seems wasteful.
-        Minecraft mc = Minecraft.getInstance();
+        EntrySettings pinSettings = EntrySettings.configuredDefaults();
+        OptionGroup.Builder defaultPinValueCategory = OptionGroup.createBuilder()
+                .collapsed(true)
+                .name(PIN_DEFAULTS_NAME);
+
+        for (EntrySettings.OptionWrapper<Boolean> option : pinSettings.getOptions())
+        {
+            defaultPinValueCategory.option(Option.<Boolean>createBuilder()
+                    .name(option.getOptionDisplayName())
+                    .description(OptionDescription.of(option.getOptionDescriptionComponent()))
+                    .binding(option.getValue(),
+                            option::getValue,
+                            option::setValue)
+                    .controller(TickBoxControllerBuilder::create)
+                    .build()
+            );
+        }
+
+        defaultPinValueCategory.option(Option.<PinSearchScreen.SortingMethods>createBuilder()
+                .name(Component.translatable("br.config.category.compass.pin_defaults.sorting_method"))
+                .description(OptionDescription.of(Component.translatable("br.config.category.compass.pin_defaults.sorting_method.description")))
+                .binding(FabricConfigSerializer.defaultSortingMethod,
+                        () -> FabricConfigSerializer.defaultSortingMethod,
+                        newMeth -> FabricConfigSerializer.defaultSortingMethod = newMeth)
+                .controller((c) -> EnumControllerBuilder.create(c).enumClass(PinSearchScreen.SortingMethods.class))
+                .build());
+
+        OptionGroup category = defaultPinValueCategory.build();
 
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("br.config.title"))
@@ -184,10 +214,14 @@ public class FabricClientConfigScreen
                                 )
                                 .build()
                         )
+                        .group(category)
                         .build()
                 )
 
-                .save(() -> FabricConfigSerializer.HANDLER.save()) // Save config to file everytime save button is pressed.
+                .save(() -> {
+                    FabricConfigSerializer.defaultPinSettings = pinSettings.encodeForConfig();
+                    FabricConfigSerializer.HANDLER.save();
+                })
                 .build()
                 .generateScreen(parent); // Go to ModMenu screen when finished
     }

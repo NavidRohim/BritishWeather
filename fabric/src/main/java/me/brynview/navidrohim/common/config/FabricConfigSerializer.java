@@ -1,10 +1,12 @@
 package me.brynview.navidrohim.common.config;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import dev.isxander.yacl3.config.v2.api.ConfigClassHandler;
 import dev.isxander.yacl3.config.v2.api.SerialEntry;
 import dev.isxander.yacl3.config.v2.api.serializer.GsonConfigSerializerBuilder;
 import me.brynview.navidrohim.Constants;
+import me.brynview.navidrohim.client.screen.pin.PinSearchScreen;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
@@ -53,7 +55,7 @@ public class FabricConfigSerializer
     @SerialEntry
     public static boolean shouldShowBuiltinObjectives = Constants.DefaultConfigValues.shouldShowBuiltinObjectives;
     @SerialEntry
-    public static boolean shouldShowPinBackground =  Constants.DefaultConfigValues.shouldShowPinBackground;
+    public static boolean shouldShowPinBackground = Constants.DefaultConfigValues.shouldShowPinBackground;
     @SerialEntry
     public static boolean shouldShowKeyHelper = Constants.DefaultConfigValues.shouldShowKeyHelper;
 
@@ -63,4 +65,9 @@ public class FabricConfigSerializer
     public static int compassSize = Constants.DefaultConfigValues.compassSize;
     @SerialEntry
     public static int compassY = Constants.DefaultConfigValues.compassY;
+
+    @SerialEntry
+    public static JsonObject defaultPinSettings = new JsonObject();
+    @SerialEntry
+    public static PinSearchScreen.SortingMethods defaultSortingMethod = PinSearchScreen.SortingMethods.ALPHABETIC;
 }

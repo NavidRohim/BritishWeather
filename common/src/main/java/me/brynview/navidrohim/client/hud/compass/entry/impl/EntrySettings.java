@@ -1,16 +1,15 @@
 package me.brynview.navidrohim.client.hud.compass.entry.impl;
 
+import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import me.brynview.navidrohim.BritishWeather;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec2;
 
-import javax.swing.text.html.Option;
-import javax.tools.Tool;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 public class EntrySettings
 {
@@ -18,13 +17,15 @@ public class EntrySettings
     {
         private T value;
         private final Tooltip optionDescription;
+        private final Component optionDescriptionComponent;
         private final Component optionDisplayName;
 
         public OptionWrapper(T value, String optionName)
         {
             this.value = value;
-            this.optionDescription = Tooltip.create(Component.translatable("br.pin_options." + optionName + ".description"));
+            this.optionDescriptionComponent = Component.translatable("br.pin_options." + optionName + ".description");
             this.optionDisplayName = Component.translatable("br.pin_options." + optionName + ".name");
+            this.optionDescription = Tooltip.create(optionDescriptionComponent);
         }
 
         public T getValue()
@@ -42,11 +43,19 @@ public class EntrySettings
             return optionDescription;
         }
 
+        public Component getOptionDescriptionComponent()
+        {
+            return optionDescriptionComponent;
+        }
+
         public Component getOptionDisplayName()
         {
             return optionDisplayName;
         }
+
     }
+
+    public static final EntrySettings ABSOLUTE_DEFAULTS = defaults();
 
     public static final float DEFAULT_ROT = -1.5F;
     public static final boolean SHOW_SHADOWS_DEFAULT = false;
@@ -211,6 +220,16 @@ public class EntrySettings
     public static EntrySettings defaults()
     {
         return new EntrySettings(PERSISTENT_DEFAULT, SHOW_BACKGROUND_DEFAULT, SHOULD_DISAPPEAR_OOB, SHOW_DISTANCE_DEFAULT, SHOW_SHADOWS_DEFAULT, ONLY_SHOW_IN_PIN_SEARCH, SHOULD_SNAP_TO_AXIS, DEFAULT_AXIS);
+    }
+
+    public static EntrySettings configuredDefaults()
+    {
+        return BritishWeather.getConfig().getDefaultPinSettings();
+    }
+
+    public JsonObject encodeForConfig()
+    {
+        return CODEC.encodeStart(JsonOps.INSTANCE, this).getOrThrow().getAsJsonObject();
     }
 
     public static EntrySettings builtin()

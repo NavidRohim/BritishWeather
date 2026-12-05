@@ -26,6 +26,9 @@
 
   "br.config.category.compass": "Compass",
   "br.config.category.compass.group.compass": "Compass settings",
+  "br.config.category.compass.pin_defaults": "Pin defaults",
+  "br.config.category.compass.pin_defaults.sorting_method": "Default sorting method",
+  "br.config.category.compass.pin_defaults.sorting_method.description": "Default sorting method which will be used in the pin search screen.",
   "br.config.category.compass.group.pins": "Pin settings",
   "br.config.category.compass.enabled": "Enable compass",
   "br.config.category.compass.enabled.description": "If to enable the compass.",

@@ -72,18 +72,30 @@ public class PinSearchScreen extends Screen
         }
     }
 
-    record SortingMethodWrapper(Comparator<Map.Entry<String, AbstractEntry>> sortingFunction, Component name)
+    public enum SortingMethods
     {
+        ALPHABETIC(Map.Entry.comparingByKey(), Component.literal("Name")),
+        DISTANCE(Map.Entry.comparingByValue(), Component.literal("Distance"));
+
+        private final Comparator<Map.Entry<String, AbstractEntry>> func;
+        private final Component name;
+
+        SortingMethods(Comparator<Map.Entry<String, AbstractEntry>> sortingFunction, Component name)
+        {
+            this.func = sortingFunction;
+            this.name = name;
+        }
+
+        public Comparator<Map.Entry<String, AbstractEntry>> getComparator()
+        {
+            return func;
+        }
+
         public Tooltip getTooltip()
         {
             return Tooltip.create(Component.literal("Sort by: ").append(name));
         }
     }
-
-    private static final List<SortingMethodWrapper> SORTING_METHOD_WRAPPER_LIST = List.of(
-            new SortingMethodWrapper(Map.Entry.comparingByKey(), Component.literal("Name")),
-            new SortingMethodWrapper(Map.Entry.comparingByValue(), Component.literal("Distance"))
-    );
 
     private static final ScaledWidgetSprites SORT_BY_BUTTON_SPRITE = new ScaledWidgetSprites(Identifier.withDefaultNamespace("friends/sort_alphabetical"), 12, 12);
 
@@ -97,7 +109,7 @@ public class PinSearchScreen extends Screen
     private static final int VERTICAL_SLOT_SPACING = 2; // 2px for top and bottom. Total is 4px.
     private static final int SLOT_HEIGHT = Constants.LINE_HEIGHT + VERTICAL_SLOT_SPACING;
 
-    private SortingMethodWrapper sortingMethod = SORTING_METHOD_WRAPPER_LIST.getFirst();
+    private SortingMethods sortingMethod = BritishWeather.getConfig().getDefaultSortingMethod();
     private StyledEditBox searchBox;
     private @Nullable SpriteIconButton editButton;
     private @Nullable AbstractEntry selectedEntryOld;
@@ -184,11 +196,11 @@ public class PinSearchScreen extends Screen
                 .tooltip(Component.translatable("br.search_screen.edit_button.tooltip"))
                 .build(); // TODO: when done editing, return to search screen.
 
-        SpriteIconCycleButton<SortingMethodWrapper> sortBy = SpriteIconCycleButton.builder(CommonComponents.EMPTY, SortingMethodWrapper::name, sortingMethod)
+        SpriteIconCycleButton<SortingMethods> sortBy = SpriteIconCycleButton.builder(CommonComponents.EMPTY, (a) -> a.name, sortingMethod)
                 .size(16, 16)
                 .sprite((_) -> SORT_BY_BUTTON_SPRITE)
-                .withTooltip(SortingMethodWrapper::getTooltip)
-                .withValues(SORTING_METHOD_WRAPPER_LIST)
+                .withTooltip(SortingMethods::getTooltip)
+                .withValues(SortingMethods.values())
                 .build(5, 5, (_, newWrapper) -> {
                     sortingMethod = newWrapper;
                     refresh();
@@ -346,7 +358,7 @@ public class PinSearchScreen extends Screen
 
         widestMarker = Math.max(widestMarker, masterLayoutWidth) + 5;
         hints = new ArrayList<>(entriesMatching.entrySet());
-        hints.sort(sortingMethod.sortingFunction);
+        hints.sort(sortingMethod.getComparator());
         scrollEntry(0);
     }
 

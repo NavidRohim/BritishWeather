@@ -1,5 +1,11 @@
 package me.brynview.navidrohim.common.config;
 
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import me.brynview.navidrohim.BritishWeather;
+import me.brynview.navidrohim.Constants;
+import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
+import me.brynview.navidrohim.client.screen.pin.PinSearchScreen;
 import me.brynview.navidrohim.server.config.CommonConfig;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSource;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSources;
@@ -107,5 +113,25 @@ public class FabricConfig implements CommonConfig
     public int getCompassY()
     {
         return FabricConfigSerializer.compassY;
+    }
+
+    @Override
+    public EntrySettings getDefaultPinSettings()
+    {
+        JsonObject savedSettings = FabricConfigSerializer.defaultPinSettings;
+        if (savedSettings == null || savedSettings.isEmpty())
+        {
+            return EntrySettings.ABSOLUTE_DEFAULTS;
+        }
+
+        return EntrySettings.CODEC.parse(JsonOps.INSTANCE, savedSettings)
+                .resultOrPartial(error -> Constants.LOG.warn("Invalid default pin settings: {}", error))
+                .orElseGet(EntrySettings::defaults);
+    }
+
+    @Override
+    public PinSearchScreen.SortingMethods getDefaultSortingMethod()
+    {
+        return FabricConfigSerializer.defaultSortingMethod;
     }
 }

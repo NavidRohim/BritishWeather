@@ -1,5 +1,6 @@
 package me.brynview.navidrohim.common.config;
 
+import com.google.gson.JsonObject;
 import me.brynview.navidrohim.server.config.CommonConfig;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSource;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSources;
@@ -76,5 +77,11 @@ public class NeoforgeConfig implements CommonConfig
     public int getCompassY()
     {
         return NeoforgeConfigSerializableValues.compassY;
+    }
+
+    @Override
+    public JsonObject getDefaultPinSettings()
+    {
+        return NeoforgeConfigSerializableValues.defaultPinSettings;
     }
 }
