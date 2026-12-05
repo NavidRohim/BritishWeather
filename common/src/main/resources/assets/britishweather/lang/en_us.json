@@ -101,6 +101,9 @@
   "br.dialogue.pin_not_editable": "This pin is not editable.",
   "br.dialogue.pin_not_deletable": "This pin is built-in and cannot be deleted.",
   "br.dialogue.not_allowed": "You do not have the correct permissions.",
+  "br.dialogue.timer": "Timer",
+  "br.dialogue.colours": "Colour",
+  "br.dialogue.general": "General",
   "br.ui.calendar.nav_month": "Month",
   "br.ui.calendar.nav_year": "Year"
 }

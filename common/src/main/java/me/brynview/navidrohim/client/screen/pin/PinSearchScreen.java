@@ -1,4 +1,4 @@
-package me.brynview.navidrohim.client.screen;
+package me.brynview.navidrohim.client.screen.pin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.brynview.navidrohim.BritishWeather;
@@ -473,7 +473,7 @@ public class PinSearchScreen extends Screen
             int lerpInfoBoxWidth = (int) Mth.lerp(animationProgress, INFO_BOX_MINIMISED_WIDTH_HEIGHT, finalInfoBoxWidth);
 
             // draw info box background
-            graphics.fill(x, y, x + lerpInfoBoxWidth, y + lerpInfoBoxHeight, entry.getRenderer().backgroundColour);
+            graphics.fill(x, y, x + lerpInfoBoxWidth, y + lerpInfoBoxHeight, entry.highlightBgColour);
             graphics.outline(x, y, lerpInfoBoxWidth, lerpInfoBoxHeight, entry.highlightColor);
 
             int markerWidth = minecraft.font.width(entry.getMarker());
@@ -481,7 +481,7 @@ public class PinSearchScreen extends Screen
             int textColour = ARGB.srgbLerp(animationProgress, ColorHelper.INVISIBLE, entry.highlightColor);
 
             // draw dummy marker.
-            graphics.fill(x, markerY, x + markerWidth + EntryRenderer.HORIZONTAL_BACKGROUND_MARGINS, markerY + minecraft.font.lineHeight + EntryRenderer.VERTICAL_BACKGROUND_MARGINS, entry.getRenderer().backgroundColour);
+            graphics.fill(x, markerY, x + markerWidth + EntryRenderer.HORIZONTAL_BACKGROUND_MARGINS, markerY + minecraft.font.lineHeight + EntryRenderer.VERTICAL_BACKGROUND_MARGINS, entry.highlightBgColour);
             graphics.outline(x, markerY, markerWidth + EntryRenderer.HORIZONTAL_BACKGROUND_MARGINS, minecraft.font.lineHeight + EntryRenderer.VERTICAL_BACKGROUND_MARGINS, textColour);
             graphics.text(minecraft.font, entry.getMarker(), x + EntryRenderer.LEFT_RIGHT_MARGINS, y - minecraft.font.lineHeight, textColour, false);
 
@@ -492,7 +492,7 @@ public class PinSearchScreen extends Screen
                 graphics.text(minecraft.font, entrySlots.slots().get(i), x + HORIZONTAL_SLOT_SPACING, baseSlotYPos + (SLOT_HEIGHT * i), textColour, false);
             }
         } else {
-            graphics.fill(x - 1, y - 1, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, entry.getRenderer().backgroundColour);
+            graphics.fill(x - 1, y - 1, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT + 1, entry.highlightBgColour);
             graphics.fill(x, y, x + INFO_BOX_MINIMISED_WIDTH_HEIGHT, y + INFO_BOX_MINIMISED_WIDTH_HEIGHT, entry.highlightColor);
         }
     }

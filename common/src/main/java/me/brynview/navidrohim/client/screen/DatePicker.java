@@ -60,7 +60,7 @@ public class DatePicker extends Screen
 
     private static final List<Integer> STUPID_BRITISH_ENGLISH_ORDINAL_INDICATOR_EXCEPTIONS = List.of(11, 12, 13);
 
-    protected DatePicker(@NotNull Screen parentScreen, DatePickerCallback callback)
+    public DatePicker(@NotNull Screen parentScreen, DatePickerCallback callback)
     {
         super(Component.literal("Select Date"));
 

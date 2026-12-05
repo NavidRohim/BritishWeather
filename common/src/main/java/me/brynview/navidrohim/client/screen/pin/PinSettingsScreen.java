@@ -1,10 +1,7 @@
-package me.brynview.navidrohim.client.screen;
+package me.brynview.navidrohim.client.screen.pin;
 
-import me.brynview.navidrohim.Constants;
 import me.brynview.navidrohim.client.hud.compass.entry.impl.EntrySettings;
 import me.brynview.navidrohim.client.screen.elements.DummyPin;
-import me.brynview.navidrohim.client.screen.elements.impl.StyledCheckbox;
-import me.brynview.navidrohim.util.ColorHelper;
 import me.brynview.navidrohim.util.GeneralUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -16,17 +13,14 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.FurnaceMenu;
-import net.minecraft.world.level.block.FurnaceBlock;
 
 import java.util.List;
 
-import static me.brynview.navidrohim.client.screen.PinManageScreen.PANEL;
-import static me.brynview.navidrohim.client.screen.PinManageScreen.PANEL_PADDING;
+import static me.brynview.navidrohim.client.screen.pin.PinManageScreen.PANEL;
+import static me.brynview.navidrohim.client.screen.pin.PinManageScreen.PANEL_PADDING;
 
 public class PinSettingsScreen extends Screen implements DummyPin
 {
@@ -69,7 +63,7 @@ public class PinSettingsScreen extends Screen implements DummyPin
             optionsGrid.addChild(cbTest, i % OPTIONS_PER_COLUMN, i / OPTIONS_PER_COLUMN);
         }
 
-        Button doneButton = Button.builder(CommonComponents.GUI_CONTINUE, (_) -> GeneralUtils.setScreenAndShowNoFlicker(parent)).build();
+        Button doneButton = Button.builder(CommonComponents.GUI_CONTINUE, (_) -> this.onClose()).build();
         SpriteIconButton resetButton = SpriteIconButton.builder(Component.literal("Reset"), (_) -> this.reset(), true)
                 .sprite(Identifier.withDefaultNamespace("friends/cancel"), 15, 15)
                 .bounds(0, 0, 20, 20)
@@ -77,7 +71,7 @@ public class PinSettingsScreen extends Screen implements DummyPin
                 .build();
         SpriteIconButton cancelButton = SpriteIconButton.builder(CommonComponents.EMPTY, (_) -> {
                     settings.setValues(originalEntrySettings);
-                    GeneralUtils.setScreenAndShowNoFlicker(parent);
+                    this.onClose();
                 }, true)
                 .sprite(Identifier.withDefaultNamespace("friends/cancel"), 15, 15)
                 .bounds(0, 0, 20, 20)
@@ -104,8 +98,16 @@ public class PinSettingsScreen extends Screen implements DummyPin
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor graphics)
+    {
+        graphics.extractWithoutMouse(() -> this.parent.extractBackground(graphics));
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics)
     {
+        graphics.extractWithoutMouse(() -> this.parent.extractRenderState(graphics));
+
         DummyPin.super.renderDummy(graphics, true, (master.getY() - 20) / 2, currentColour, settings, marker);
 
         graphics.blitSprite(
@@ -117,5 +119,11 @@ public class PinSettingsScreen extends Screen implements DummyPin
                 master.getHeight() + PANEL_PADDING * 2
         );
         super.extractRenderState(graphics);
+    }
+
+    @Override
+    public void onClose()
+    {
+        GeneralUtils.setScreenAndShowNoFlicker(parent);
     }
 }
