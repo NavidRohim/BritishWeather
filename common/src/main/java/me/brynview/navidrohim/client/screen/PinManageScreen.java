@@ -221,6 +221,8 @@ public class PinManageScreen extends Screen implements DummyPin
         selectFromCalenderButton.setRectangle(SQUARE_WH, SQUARE_WH, integerEditBox.getRight() + 5, integerEditBox.getY());
         this.addRenderableWidget(selectFromCalenderButton);
 
+        selectFromCalenderButton.active = methodsCycleButton.active = timeUnitCycleButton.active = integerEditBox.active = !isEditing;
+
     }
 
     private void calenderCallback(ZonedDateTime zonedDateTime, Instant instant, Long aLong, Component component)

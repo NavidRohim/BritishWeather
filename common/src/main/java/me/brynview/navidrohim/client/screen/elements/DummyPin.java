@@ -52,7 +52,7 @@ public interface DummyPin
             }
         }
 
-        if (settings.shouldShowDistance())
+        if (settings.shouldShowDistance() && !drawCompass)
         {
             guiGraphicsExtractor.text(mc.font, DUMMY_DISTANCE_MARKER, dummyXWidthHalf, compass.context.getYRowOnCompass(1), colour, settings.shouldShowShadow());
         }
