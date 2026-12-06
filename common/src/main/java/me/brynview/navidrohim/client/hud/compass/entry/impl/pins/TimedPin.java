@@ -41,9 +41,9 @@ public class TimedPin extends PinEntry
     }
 
     @Override
-    public String getExtraInformation()
+    public String getExtraInformation(boolean withSeparator)
     {
-        StringBuilder sb = new StringBuilder().append(' ');
+        StringBuilder sb = new StringBuilder().append(withSeparator ? " | " : ' ');
         long totalSeconds = getTimeMethod().timeLeft() / 1000L;
 
         long days = totalSeconds / 86_400L;
@@ -70,14 +70,14 @@ public class TimedPin extends PinEntry
             sb.append(totalSeconds).append("s");
         }
 
-        return " |" + sb;
+        return sb.toString();
     }
 
     @Override
     public List<String> getInfoSlots()
     {
         List<String> initialSlots = super.getInfoSlots();
-        initialSlots.add("Time left:%s".formatted(getExtraInformation()));
+        initialSlots.add("Time left:%s".formatted(getExtraInformation(false)));
         return initialSlots;
     }
 

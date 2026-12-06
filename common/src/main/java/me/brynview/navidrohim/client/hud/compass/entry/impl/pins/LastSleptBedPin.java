@@ -106,6 +106,12 @@ public class LastSleptBedPin extends TimedPin
     }
 
     @Override
+    public boolean absoluteSingleton()
+    {
+        return true;
+    }
+
+    @Override
     public Tag encode()
     {
         return CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();

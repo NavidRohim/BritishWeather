@@ -374,7 +374,7 @@ public class EntryRenderer<T extends AbstractEntry>
             }
 
             // Draw distance from entry
-            String distanceFromObjective = prefix + distance + "m" + owner.getExtraInformation();
+            String distanceFromObjective = prefix + distance + "m" + owner.getExtraInformation(true);
             int xOnCompass = compassRenderContext.centerStringAroundX(distanceFromObjective, screenX);
 
             guiGraphicsExtractor.text(mc.font, distanceFromObjective, xOnCompass, compassRenderContext.getYRowOnCompass(screenYRow + 1), renderColour, owner.getSettings().shouldShowShadow());

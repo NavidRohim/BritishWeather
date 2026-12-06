@@ -103,7 +103,7 @@ public class MapEntryGroup extends AbstractEntryGroup<MapEntryGroup.MapEntry>
         }
 
         @Override
-        public String getExtraInformation()
+        public String getExtraInformation(boolean withSeparator)
         {
             return " - #" + mapId;
         }

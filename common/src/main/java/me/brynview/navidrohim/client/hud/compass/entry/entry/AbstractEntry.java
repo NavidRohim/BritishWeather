@@ -143,6 +143,11 @@ public abstract class AbstractEntry implements TickableAndExpirable, Comparable<
         return false;
     }
 
+    public boolean absoluteSingleton()
+    {
+        return false;
+    }
+
     public final String getId()
     {
         return this.entryId;
@@ -159,7 +164,7 @@ public abstract class AbstractEntry implements TickableAndExpirable, Comparable<
         return getId();
     }
 
-    public String getExtraInformation()
+    public String getExtraInformation(boolean withSeparator)
     {
         return "";
     }

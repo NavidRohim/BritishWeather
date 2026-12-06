@@ -92,6 +92,12 @@ public final class DeathPin extends TimedPin
     }
 
     @Override
+    public boolean absoluteSingleton()
+    {
+        return true;
+    }
+
+    @Override
     public int getHighlightColor()
     {
         return ColorHelper.RED;
