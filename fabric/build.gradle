@@ -12,6 +12,10 @@ repositories {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
     }
+    maven {
+        name 'Xander Maven'
+        url 'https://maven.isxander.dev/releases'
+    }
 }
 dependencies {
     // Source: https://mvnrepository.com/artifact/org.quiltmc.parsers/json

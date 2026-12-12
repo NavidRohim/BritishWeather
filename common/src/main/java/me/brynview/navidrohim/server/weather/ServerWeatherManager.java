@@ -128,7 +128,7 @@ public class ServerWeatherManager
     private volatile WeatherState STATE = WeatherState.empty();
     private final Consumer<MinecraftServer> WEATHER_CHANGE_CALLBACK;
 
-    private void changeServerWeather(MinecraftServer minecraftServer)
+    public void changeServerWeather(MinecraftServer minecraftServer, boolean sendPacket)
     {
         Constants.LOG.info("Changing server weather state to {}", STATE.weatherCondition);
 
@@ -149,6 +149,11 @@ public class ServerWeatherManager
                     Constants.LOG.error("Invalid weather condition: {}",  STATE.weatherCondition);
                 }
             }
+        }
+
+        if (sendPacket)
+        {
+            WEATHER_CHANGE_CALLBACK.accept(minecraftServer);
         }
     }
 
@@ -263,8 +268,9 @@ public class ServerWeatherManager
 
                     Constants.LOG.info("Sent weather change packets to clients");
                 }
+
                 STATE.setLocation(location);
-                changeServerWeather(server);
+                changeServerWeather(server, false);
                 weatherLocationSource.setCachedWeatherState(cacheKey, STATE);
 
             } else { // Error response

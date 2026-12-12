@@ -4,6 +4,7 @@ import me.brynview.navidrohim.client.particle.ModParticles;
 import me.brynview.navidrohim.common.WeatherUpdatePacket;
 import me.brynview.navidrohim.common.config.FabricCommonMLConfig;
 import me.brynview.navidrohim.common.config.FabricCommonSideConfig;
+import me.brynview.navidrohim.server.CommandDispatcher;
 import me.brynview.navidrohim.server.weather.sources.WeatherLocationSources;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,6 +33,8 @@ public class FabricMain implements ModInitializer {
         ServerPlayerEvents.JOIN.register((player) -> {
             ServerPlayNetworking.send(player, WeatherUpdatePacket.fromCurrentState());
         });
+        CommandRegistrationCallback.EVENT.register((a, _, _) -> CommandDispatcher.registerCommandsForDispatcher(a));
+
         BritishWeather.init(new FabricCommonMLConfig(), (server) -> {
                 WeatherUpdatePacket packet = WeatherUpdatePacket.fromCurrentState();
                 server.getPlayerList().getPlayers().forEach(player -> ServerPlayNetworking.send(player, packet));
